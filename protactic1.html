@@ -1,0 +1,3425 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTaktik - Futbol Taktik Tahtası</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@500;600;700&family=Merriweather:wght@400;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+    <!-- ÜST ANA ARAÇ ÇUBUĞU -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 z-30 shrink-0">
+        <!-- Marka ve Görünüm Modu -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 pr-2 border-r border-slate-800">
+                <div class="w-7 h-7 rounded-lg bg-amber-200/20 border border-amber-300/40 flex items-center justify-center text-amber-200 shadow-sm">
+                    <i class="fa-solid fa-futbol text-xs"></i>
+                </div>
+                <div>
+                    <h1 class="text-xs font-extrabold tracking-tight text-white leading-none">ProTaktik</h1>
+                    <span class="text-[9px] text-slate-400 font-medium">Taktik &amp; Analiz</span>
+                </div>
+            </div>
+
+            <!-- Web Sitesi Gezinme Menüsü -->
+            <nav aria-label="Ana Menü" class="flex items-center gap-0.5 bg-slate-950/70 border border-slate-800 rounded-lg p-0.5">
+                <button data-site-page="board" type="button" class="site-nav-btn px-2 py-1 rounded-md text-[11px] font-bold bg-amber-200 text-slate-950 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-chess-board"></i>
+                    <span>Tahta</span>
+                </button>
+                <button data-site-page="formations" type="button" class="site-nav-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Dizilişler</span>
+                </button>
+                <button data-site-page="drills" type="button" class="site-nav-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <span>Antrenmanlar</span>
+                </button>
+                <button data-site-page="guide" type="button" class="site-nav-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Kılavuz</span>
+                </button>
+            </nav>
+
+            <!-- Saha Görünüm Seçici -->
+            <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700/80 rounded-lg px-2 py-1">
+                <i class="fa-solid fa-expand text-[11px] text-amber-200"></i>
+                <select id="pitch-view-select" title="Saha Görünümü" class="bg-transparent text-[11px] font-semibold text-slate-100 focus:outline-none cursor-pointer">
+                    <option value="full_h" class="bg-slate-900">Tam Saha (Yatay)</option>
+                    <option value="full_v" class="bg-slate-900">Tam Saha (Dikey)</option>
+                    <option value="attack" class="bg-slate-900">Hücum Yarı Sahası</option>
+                    <option value="defense" class="bg-slate-900">Savunma Yarı Sahası</option>
+                    <option value="corner" class="bg-slate-900">Korner / Ceza Sahası</option>
+                </select>
+            </div>
+
+            <!-- Klasik & Şık Font Seçici -->
+            <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700/80 rounded-lg px-2 py-1">
+                <i class="fa-solid fa-font text-[11px] text-amber-200"></i>
+                <select id="font-family-select" title="Yazı Tipi / Font" class="bg-transparent text-[11px] font-semibold text-slate-100 focus:outline-none cursor-pointer">
+                    <option value="Inter" selected class="bg-slate-900">Inter</option>
+                    <option value="Plus Jakarta Sans" class="bg-slate-900">Plus Jakarta Sans</option>
+                    <option value="Playfair Display" class="bg-slate-900">Playfair Display</option>
+                    <option value="Lora" class="bg-slate-900">Lora</option>
+                    <option value="Merriweather" class="bg-slate-900">Merriweather</option>
+                </select>
+            </div>
+
+            <!-- Oyuncu Daire Boyutu -->
+            <div class="flex items-center gap-1 bg-slate-800/90 border border-slate-700/80 rounded-lg px-2 py-1">
+                <i class="fa-solid fa-circle-dot text-[11px] text-sky-300"></i>
+                <span class="text-[10px] text-slate-400 hidden xl:inline">Daire:</span>
+                <button id="btn-size-dec" type="button" title="Daireyi Küçült" class="w-4 h-4 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 text-[10px] font-bold flex items-center justify-center transition cursor-pointer">-</button>
+                <input id="player-size-range" type="range" min="0.65" max="1.5" step="0.05" value="1" title="Daire Büyüklüğü Sürgüsü" class="w-14 accent-sky-300 cursor-pointer">
+                <button id="btn-size-inc" type="button" title="Daireyi Büyüt" class="w-4 h-4 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 text-[10px] font-bold flex items-center justify-center transition cursor-pointer">+</button>
+                <span id="player-size-percent" class="text-[10px] font-bold text-sky-200 min-w-[30px] text-right">100%</span>
+                <select id="player-size-select" title="Hazır Daire Boyutu" class="bg-transparent text-[11px] font-semibold text-slate-100 focus:outline-none cursor-pointer border-l border-slate-700 pl-1">
+                    <option value="0.78" class="bg-slate-900">Küçük</option>
+                    <option value="1" selected class="bg-slate-900">Orta</option>
+                    <option value="1.28" class="bg-slate-900">Büyük</option>
+                </select>
+            </div>
+
+            <!-- Görsel Yardımcı Katmanlar -->
+            <div class="flex items-center gap-1 flex-wrap">
+                <button id="toggle-zones-btn" type="button" title="1., 2., 3. Bölgeler ve Half-Space Çizgileri" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-border-all text-amber-200"></i>
+                    <span class="hidden xl:inline">Bölgeler</span>
+                </button>
+
+                <button id="toggle-names-btn" type="button" title="Oyuncu İsimlerini Göster / Gizle" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 text-sky-200 border border-sky-400/40 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-id-badge"></i>
+                    <span class="hidden xl:inline">İsimler</span>
+                </button>
+
+                <button id="toggle-offside-btn" type="button" title="Ofsayt / Savunma Hattı Çizgisi" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-grip-lines-vertical text-rose-300"></i>
+                    <span class="hidden xl:inline">Ofsayt</span>
+                </button>
+
+                <button id="toggle-passnet-btn" type="button" title="Takım İçi Pas Ağı Bağlantıları" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1 transition cursor-pointer">
+                    <i class="fa-solid fa-diagram-project text-teal-200"></i>
+                    <span class="hidden xl:inline">Pas Ağı</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Geri/İleri, Kayıt ve Dışa Aktarma -->
+        <div class="flex items-center gap-1 flex-wrap">
+            <button id="btn-undo" type="button" title="Geri Al (Ctrl+Z)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] transition cursor-pointer">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="btn-redo" type="button" title="İleri Al (Ctrl+Y)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] transition cursor-pointer">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <button id="btn-clear-drawings" type="button" title="Tüm Taktik Çizimlerini Temizle" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 border border-slate-700 text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
+                <i class="fa-solid fa-eraser"></i>
+                <span class="hidden xl:inline">Çizimi Sil</span>
+            </button>
+
+            <div class="h-4 w-[1px] bg-slate-800 mx-0.5 hidden sm:block"></div>
+
+            <button id="btn-save-local" type="button" title="Tarayıcıya Kaydet" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-200 border border-slate-700 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span class="hidden xl:inline">Kaydet</span>
+            </button>
+            <button id="btn-load-local" type="button" title="Kayıtlı Taktik Yükle" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer">
+                <i class="fa-solid fa-folder-open"></i>
+                <span class="hidden xl:inline">Yükle</span>
+            </button>
+            <button id="btn-export-json" type="button" title="JSON Dosyası İndir" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] transition cursor-pointer">
+                <i class="fa-solid fa-file-code"></i>
+            </button>
+            <label title="JSON Dosyası İçeri Aktar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] transition cursor-pointer">
+                <i class="fa-solid fa-file-import"></i>
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+            </label>
+            <button id="btn-export-png" type="button" title="Başlıklı PNG Görseli Olarak İndir" class="px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-slate-950 font-bold text-[11px] flex items-center gap-1 shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-camera"></i>
+                <span>PNG İndir</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA ÇALIŞMA ALANI: SOL ÇİZİM ARAÇLARI + ORTA SAHA + SAĞ TAKIM/SEÇİLİ PANEL -->
+    <main id="site-page-board" class="site-page flex-1 flex flex-col lg:flex-row min-h-0 lg:overflow-hidden">
+
+        <!-- SOL ÇİZİM ARAÇLARI ÇUBUĞU -->
+        <aside class="bg-slate-900/90 border-b lg:border-b-0 lg:border-r border-slate-800 p-1.5 flex lg:flex-col items-center justify-between gap-1.5 overflow-x-auto lg:overflow-hidden lg:w-14 shrink-0 z-20">
+            <div class="flex lg:grid lg:grid-cols-2 items-center gap-1">
+                <button data-tool="select" type="button" title="Seç ve Taşı (V)" class="tool-btn w-6 h-6 rounded-md bg-amber-200 text-slate-950 flex items-center justify-center text-[11px] shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-pointer"></i>
+                </button>
+                <button data-tool="arrow" type="button" title="Pas / Şut Oku (Düz Ok)" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <button data-tool="dashed_arrow" type="button" title="Topsuz Koşu (Kesikli Ok)" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-right-long"></i>
+                </button>
+                <button data-tool="curved_arrow" type="button" title="Kavisli Pas / Orta Oku" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-share"></i>
+                </button>
+                <button data-tool="through_arrow" type="button" title="Ara Pas / Derin Koşu Oku (Çift Çizgi)" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-angles-right"></i>
+                </button>
+                <button data-tool="dribble" type="button" title="Dribbling / Top Sürme (Dalgalı Çizgi)" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-water"></i>
+                </button>
+                <button data-tool="zigzag" type="button" title="Çeviklik / Zikzak Koşu Çizgisi" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-bolt"></i>
+                </button>
+                <button data-tool="s_curve" type="button" title="S-Kavisli Koşu / Pas Çizgisi" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-wave-square"></i>
+                </button>
+                <button data-tool="block_line" type="button" title="Kapatma / Baskı / Engel Çizgisi" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-ban"></i>
+                </button>
+                <button data-tool="pen" type="button" title="Serbest Çizim" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button data-tool="rect" type="button" title="Alan / Bölge Dikdörtgeni" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-regular fa-square"></i>
+                </button>
+                <button data-tool="circle" type="button" title="Boşluk / Baskı Dairesi" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-regular fa-circle"></i>
+                </button>
+                <button data-tool="triangle" type="button" title="Pres / Pas Üçgeni" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[10px] transition cursor-pointer">
+                    <i class="fa-solid fa-play -rotate-90"></i>
+                </button>
+                <button data-tool="pentagon" type="button" title="Beşgen / Bölge Çokgeni" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-draw-polygon"></i>
+                </button>
+                <button data-tool="blob" type="button" title="Serbest Alan / Bölge Çizgisi" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-shapes"></i>
+                </button>
+                <button data-tool="zone_poly" type="button" title="Çokgen Alan (5-6 Çizgi ile Alan Belirle)" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-vector-polygon"></i>
+                </button>
+                <button data-tool="measure" type="button" title="Mesafe Ölçer (~Metre)" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-ruler-horizontal"></i>
+                </button>
+                <button data-tool="text" type="button" title="Saha İçi Not / Etiket" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-font"></i>
+                </button>
+                <button data-tool="eraser" type="button" title="Çizim Silgisi" class="tool-btn w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-[11px] transition cursor-pointer">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+            </div>
+
+            <!-- Renk Seçici & Kalınlık -->
+            <div class="flex lg:flex-col items-center gap-1.5 pt-0 lg:pt-1.5 lg:border-t border-slate-800">
+                <div id="draw-pastel-swatches" class="flex lg:grid lg:grid-cols-2 gap-1 items-center"></div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[9px] text-slate-400 leading-tight">Kalınlık</span>
+                    <input id="stroke-width-range" type="range" min="2" max="9" value="4" class="w-12 lg:w-10 accent-amber-200 cursor-pointer">
+                </div>
+            </div>
+        </aside>
+
+        <!-- ORTA SAHA TUVAL ALANI -->
+        <section class="flex-1 relative bg-slate-900 flex flex-col items-center justify-center p-1.5 sm:p-2 min-h-0 overflow-hidden">
+            <!-- Üst Durum / Bildirim Şeridi -->
+            <div class="w-full max-w-5xl flex items-center justify-between gap-2 mb-1 px-1 text-[11px] text-slate-400 shrink-0">
+                <div class="flex items-center gap-1.5 truncate">
+                    <span class="inline-block w-2 h-2 rounded-full bg-rose-400 border border-slate-950"></span>
+                    <span id="badge-home-info" class="font-semibold text-slate-200 truncate">Ev Sahibi (4-3-3)</span>
+                    <span class="text-slate-600">•</span>
+                    <span class="inline-block w-2 h-2 rounded-full bg-sky-400 border border-slate-950"></span>
+                    <span id="badge-away-info" class="font-semibold text-slate-200 truncate">Deplasman (4-2-3-1)</span>
+                </div>
+                <span class="hidden sm:inline text-[10px] text-slate-400">Çift tıkla: düzenle • 5-6 köşe: alan kapat</span>
+            </div>
+
+            <!-- Tuval Kapsayıcısı -->
+            <div id="canvas-wrapper" class="relative flex items-center justify-center rounded-xl overflow-hidden shadow-2xl border-2 border-slate-700 bg-white mx-auto">
+                <canvas id="tactic-canvas"></canvas>
+
+                <!-- Saha İçi Metin Giriş Kutusu -->
+                <div id="inline-text-box" class="hidden absolute z-30 bg-slate-900/95 border border-amber-200/70 rounded-xl p-2 shadow-xl flex items-center gap-1.5">
+                    <input id="inline-text-input" type="text" maxlength="40" placeholder="Not yazın..." class="bg-slate-800 text-white text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:border-amber-200 w-40">
+                    <button id="inline-text-confirm" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-200 text-slate-950 text-xs font-bold cursor-pointer">Ekle</button>
+                    <button id="inline-text-cancel" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">İptal</button>
+                </div>
+
+                <!-- Toast Bildirim Kutusu -->
+                <div id="toast-box" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-lg bg-slate-900/95 text-slate-100 border border-slate-700 text-[11px] font-semibold shadow-lg pointer-events-none transition"></div>
+            </div>
+        </section>
+
+        <!-- SAĞ YÖNETİM PANELİ: TAKIMLAR, DİZİLİŞLER, EKİPMAN & SEÇİLİ ÖĞE -->
+        <aside class="w-full lg:w-80 bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col shrink-0 z-20 lg:h-full lg:overflow-hidden">
+            <!-- Panel Sekmeleri -->
+            <div class="grid grid-cols-2 border-b border-slate-800 p-1 gap-1 bg-slate-950/40 shrink-0">
+                <button id="tab-btn-teams" type="button" class="py-1.5 rounded-lg text-[11px] font-bold bg-amber-200 text-slate-950 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Takım &amp; Saha</span>
+                </button>
+                <button id="tab-btn-selected" type="button" class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-800/80 hover:bg-slate-800 text-slate-300 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Seçili Öğe</span>
+                </button>
+            </div>
+
+            <!-- SEKME 1: TAKIMLAR, DİZİLİŞLER, EKİPMAN & SENARYOLAR -->
+            <div id="panel-teams" class="p-2 flex-1 flex flex-col justify-between gap-1.5 lg:overflow-hidden">
+                <!-- Taktik Başlık ve Not -->
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-1.5 flex items-center gap-1.5 shrink-0">
+                    <input id="tactic-title-input" type="text" maxlength="50" value="Taktik Planı" placeholder="Taktik başlığı..." class="w-2/5 bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-[11px] font-bold text-white focus:outline-none focus:border-amber-200">
+                    <input id="tactic-notes" type="text" maxlength="160" placeholder="Kısa antrenman / maç notu..." class="flex-1 bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-amber-200">
+                </div>
+
+                <!-- Ev Sahibi & Deplasman Kompakt Satırları -->
+                <div class="grid grid-cols-1 gap-1.5 shrink-0">
+                    <!-- Ev Sahibi -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-1.5 flex flex-col gap-1">
+                        <div class="flex items-center gap-1.5">
+                            <input id="home-name" type="text" maxlength="20" value="Ev Sahibi" class="bg-slate-800 border border-slate-700 rounded-md px-2 py-0.5 text-[11px] font-bold text-white focus:outline-none focus:border-amber-200 flex-1 min-w-0">
+                            <select id="home-formation" class="bg-slate-800 border border-slate-700 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-amber-200 focus:outline-none cursor-pointer"></select>
+                            <button id="btn-add-home-player" type="button" title="Ev Sahibine Oyuncu Ekle" class="py-0.5 px-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-200 border border-slate-700 transition cursor-pointer shrink-0">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </button>
+                            <label class="flex items-center gap-0.5 text-[10px] text-slate-300 cursor-pointer shrink-0">
+                                <input id="home-visible" type="checkbox" checked class="accent-amber-200 cursor-pointer">
+                                <span>Açık</span>
+                            </label>
+                            <button type="button" data-collapse-target="home-colors-box" title="Ev Sahibi Renkleri" class="px-1 text-[10px] text-slate-400 hover:text-slate-200 cursor-pointer">
+                                <i id="home-colors-box-icon" class="fa-solid fa-palette transition-transform"></i>
+                            </button>
+                        </div>
+                        <div id="home-colors-box" class="hidden flex-col gap-1 pt-1 border-t border-slate-800/80">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] text-slate-400 w-12 shrink-0">Forma:</span>
+                                <div id="home-pastel-swatches" class="flex items-center gap-1 flex-wrap flex-1"></div>
+                            </div>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] text-slate-400 w-12 shrink-0">Çember:</span>
+                                <div id="home-border-swatches" class="flex items-center gap-1 flex-wrap flex-1"></div>
+                            </div>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] text-slate-400 w-12 shrink-0">Numara:</span>
+                                <div id="home-text-swatches" class="flex items-center gap-1 flex-wrap flex-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deplasman -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-1.5 flex flex-col gap-1">
+                        <div class="flex items-center gap-1.5">
+                            <input id="away-name" type="text" maxlength="20" value="Deplasman" class="bg-slate-800 border border-slate-700 rounded-md px-2 py-0.5 text-[11px] font-bold text-white focus:outline-none focus:border-amber-200 flex-1 min-w-0">
+                            <select id="away-formation" class="bg-slate-800 border border-slate-700 rounded-md px-1.5 py-0.5 text-[11px] font-bold text-sky-200 focus:outline-none cursor-pointer"></select>
+                            <button id="btn-add-away-player" type="button" title="Deplasmanda Oyuncu Ekle" class="py-0.5 px-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-sky-200 border border-slate-700 transition cursor-pointer shrink-0">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </button>
+                            <label class="flex items-center gap-0.5 text-[10px] text-slate-300 cursor-pointer shrink-0">
+                                <input id="away-visible" type="checkbox" checked class="accent-amber-200 cursor-pointer">
+                                <span>Açık</span>
+                            </label>
+                            <button type="button" data-collapse-target="away-colors-box" title="Deplasman Renkleri" class="px-1 text-[10px] text-slate-400 hover:text-slate-200 cursor-pointer">
+                                <i id="away-colors-box-icon" class="fa-solid fa-palette transition-transform"></i>
+                            </button>
+                        </div>
+                        <div id="away-colors-box" class="hidden flex-col gap-1 pt-1 border-t border-slate-800/80">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] text-slate-400 w-12 shrink-0">Forma:</span>
+                                <div id="away-pastel-swatches" class="flex items-center gap-1 flex-wrap flex-1"></div>
+                            </div>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] text-slate-400 w-12 shrink-0">Çember:</span>
+                                <div id="away-border-swatches" class="flex items-center gap-1 flex-wrap flex-1"></div>
+                            </div>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] text-slate-400 w-12 shrink-0">Numara:</span>
+                                <div id="away-text-swatches" class="flex items-center gap-1 flex-wrap flex-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hazır Senaryolar -->
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-1.5 flex flex-col gap-1 shrink-0">
+                    <div class="grid grid-cols-4 gap-1">
+                        <button id="preset-kickoff" type="button" class="py-1 px-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 truncate transition cursor-pointer">Santra</button>
+                        <button id="preset-freekick" type="button" class="py-1 px-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 truncate transition cursor-pointer">Serbest</button>
+                        <button id="preset-corner" type="button" class="py-1 px-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 truncate transition cursor-pointer">Ön Korner</button>
+                        <button id="preset-corner-back" type="button" class="py-1 px-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 truncate transition cursor-pointer">Arka Korner</button>
+                        <button id="preset-corner-short" type="button" class="py-1 px-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 truncate transition cursor-pointer">Kısa Korner</button>
+                        <button id="preset-clear-equip" type="button" class="py-1 px-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 truncate transition cursor-pointer">Ekip. Sil</button>
+                        <button id="preset-reset-all" type="button" class="col-span-2 py-1 px-1.5 rounded bg-rose-950/70 hover:bg-rose-900/80 text-[10px] font-bold text-rose-200 border border-rose-800/50 truncate transition cursor-pointer">
+                            Tahtayı Sıfırla
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ekipman Ekleme Alanı -->
+                <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-1.5 flex flex-col gap-1 flex-1 min-h-0 justify-between">
+                    <span class="text-[10px] font-bold uppercase text-amber-200 leading-none">Ekipman Ekle</span>
+                    <div id="equip-add-grid" class="grid grid-cols-3 gap-1 flex-1 items-center">
+                        <button data-equip="ball" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Top</span>
+                        </button>
+                        <button data-equip="cone" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Koni</span>
+                        </button>
+                        <button data-equip="saucer" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Çanak</span>
+                        </button>
+                        <button data-equip="pole" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Direk</span>
+                        </button>
+                        <button data-equip="ladder" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Merdiven</span>
+                        </button>
+                        <button data-equip="hurdle" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Engel</span>
+                        </button>
+                        <button data-equip="ring" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Halka</span>
+                        </button>
+                        <button data-equip="flag" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Bayrak</span>
+                        </button>
+                        <button data-equip="mannequin" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Kukla</span>
+                        </button>
+                        <button data-equip="minigoal" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Mini Kale</span>
+                        </button>
+                        <button data-equip="rebounder" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Duvar</span>
+                        </button>
+                        <button data-equip="markerline" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Bant</span>
+                        </button>
+                        <button data-equip="pad" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Yastık</span>
+                        </button>
+                        <button data-equip="bib" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Yelek</span>
+                        </button>
+                        <button data-equip="keeper" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Kaleci</span>
+                        </button>
+                        <button data-equip="coach" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Antrenör</span>
+                        </button>
+                        <button data-equip="plyobox" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Kutu</span>
+                        </button>
+                        <button data-equip="chute" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Paraşüt</span>
+                        </button>
+                        <button data-equip="targetpost" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Hedef</span>
+                        </button>
+                        <button data-equip="hydration" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Matara</span>
+                        </button>
+                        <button data-equip="goal3d" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">3D Kale</span>
+                        </button>
+                        <button data-equip="octagon" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Sekizgen</span>
+                        </button>
+                        <button data-equip="netrebound" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Ağ Sekme</span>
+                        </button>
+                        <button data-equip="scoreboard" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Skor Pano</span>
+                        </button>
+                        <button data-equip="tripodball" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Üçlü Top</span>
+                        </button>
+                        <button data-equip="conebar" type="button" class="equip-add-btn py-1 px-1.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                            <span class="equip-mini-shape w-3.5 h-3.5 shrink-0 flex items-center justify-center"></span>
+                            <span class="truncate">Çubuk Eng.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 2: SEÇİLİ ÖĞE DÜZENLEYİCİ -->
+            <div id="panel-selected" class="hidden p-2.5 flex-1 flex-col gap-2.5 lg:overflow-hidden">
+                <div id="no-selection-box" class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
+                    Düzenlemek için sahadaki bir oyuncuya veya ekipmana tıklayın.
+                </div>
+
+                <!-- Seçili Oyuncu Düzenleme Formu -->
+                <div id="player-editor-form" class="hidden flex-col gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <span class="text-xs font-bold uppercase text-amber-200">Oyuncu Ayarları</span>
+                        <span id="edit-player-team-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-200">Ev Sahibi</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="flex flex-col gap-1">
+                            <label for="edit-player-number" class="text-[11px] text-slate-400">Forma No</label>
+                            <input id="edit-player-number" type="number" min="1" max="99" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-amber-200">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label for="edit-player-pos" class="text-[11px] text-slate-400">Mevki</label>
+                            <input id="edit-player-pos" type="text" maxlength="6" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-amber-200">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label for="edit-player-name" class="text-[11px] text-slate-400">Oyuncu Adı (Opsiyonel)</label>
+                        <input id="edit-player-name" type="text" maxlength="18" placeholder="Örn: Arda" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-amber-200">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5 bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-slate-300">Yön Göstergesi</span>
+                            <span id="player-facing-label" class="text-[11px] font-bold text-amber-200">Yok</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button id="btn-facing-style-arrow" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-200 text-slate-950 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-location-arrow"></i>
+                                <span>Ok</span>
+                            </button>
+                            <button id="btn-facing-style-foot" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-shoe-prints"></i>
+                                <span>Küçük Ayak</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <input id="edit-player-facing" type="range" min="-1" max="359" step="1" value="-1" class="flex-1 accent-amber-200 cursor-pointer">
+                            <button id="btn-clear-facing" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-300 cursor-pointer">Kapat</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400">Forma Rengi:</span>
+                            <button id="btn-reset-player-color" type="button" class="text-[10px] text-amber-200 hover:underline cursor-pointer">Takım Rengi</button>
+                        </div>
+                        <div id="single-player-pastel-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400">Çember Rengi:</span>
+                            <button id="btn-reset-player-border" type="button" class="text-[10px] text-amber-200 hover:underline cursor-pointer">Takım Çemberi</button>
+                        </div>
+                        <div id="single-player-border-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400">Numara Rengi:</span>
+                            <button id="btn-reset-player-text" type="button" class="text-[10px] text-amber-200 hover:underline cursor-pointer">Takım Yazısı</button>
+                        </div>
+                        <div id="single-player-text-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-clone-player" type="button" class="py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-200 hover:text-slate-950 border border-emerald-400/40 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-clone"></i> Klonla
+                        </button>
+                        <button id="btn-delete-selected" type="button" class="py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-400/40 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-trash"></i> Sil
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seçili Ekipman Düzenleme Formu -->
+                <div id="equip-editor-form" class="hidden flex-col gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <span id="equip-type-label" class="text-xs font-bold uppercase text-amber-200">Seçili Ekipman</span>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5 bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-slate-300">Boyut</span>
+                            <span id="equip-size-label" class="text-[11px] font-bold text-sky-200">100%</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="btn-equip-size-dec" type="button" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">-</button>
+                            <input id="edit-equip-scale" type="range" min="0.5" max="2.2" step="0.05" value="1" class="flex-1 accent-sky-300 cursor-pointer">
+                            <button id="btn-equip-size-inc" type="button" class="w-6 h-6 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">+</button>
+                            <button id="btn-equip-size-reset" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer">100%</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5 bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-slate-300">Dönüş Açısı</span>
+                            <span id="equip-rotation-label" class="text-[11px] font-bold text-amber-200">0°</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="edit-equip-rotation" type="range" min="0" max="359" step="1" value="0" class="flex-1 accent-amber-200 cursor-pointer">
+                            <button id="btn-reset-equip-rotation" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 cursor-pointer">0°</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400">Ekipman Rengi:</span>
+                            <button id="btn-reset-equip-color" type="button" class="text-[10px] text-amber-200 hover:underline cursor-pointer">Varsayılan</button>
+                        </div>
+                        <div id="equip-pastel-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-clone-equip" type="button" class="py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-200 hover:text-slate-950 border border-emerald-400/40 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-clone"></i> Klonla
+                        </button>
+                        <button id="btn-delete-equip" type="button" class="py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-200 hover:text-white border border-rose-400/40 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-trash"></i> Sil
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- WEB SİTESİ SAYFA 2: DİZİLİŞ KÜTÜPHANESİ -->
+    <section id="site-page-formations" class="site-page hidden flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto flex flex-col gap-5">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Diziliş Kütüphanesi</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Klasik ve modern futbol dizilişlerini inceleyin, tek tıkla Ev Sahibi veya Deplasman takımına uygulayıp taktik tahtasına geçin.</p>
+                </div>
+                <button type="button" data-site-page="board" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition cursor-pointer">
+                    <i class="fa-solid fa-chess-board"></i>
+                    <span>Tahtaya Dön</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-base font-extrabold text-amber-200">4-3-3</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">Hücum &amp; Genişlik</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">Kanat forvetlerle saha genişliğini zorlayan, orta sahada üçgenler kurarak topa sahip olmayı ve yüksek presi destekleyen sistem.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" data-apply-formation="home:4-3-3" class="py-1.5 px-2.5 rounded-xl bg-rose-400/20 hover:bg-rose-400/30 text-rose-200 border border-rose-400/40 text-xs font-bold transition cursor-pointer">Ev Sahibi Yap</button>
+                        <button type="button" data-apply-formation="away:4-3-3" class="py-1.5 px-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-400/40 text-xs font-bold transition cursor-pointer">Deplasman Yap</button>
+                    </div>
+                </article>
+
+                <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-base font-extrabold text-amber-200">4-2-3-1</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">Denge &amp; Geçiş</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">Çift ön liberoyla savunma önünü kilitleyen, 10 numara ve kenar oyuncularıyla hızlı hücum geçişleri üreten esnek yapı.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" data-apply-formation="home:4-2-3-1" class="py-1.5 px-2.5 rounded-xl bg-rose-400/20 hover:bg-rose-400/30 text-rose-200 border border-rose-400/40 text-xs font-bold transition cursor-pointer">Ev Sahibi Yap</button>
+                        <button type="button" data-apply-formation="away:4-2-3-1" class="py-1.5 px-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-400/40 text-xs font-bold transition cursor-pointer">Deplasman Yap</button>
+                    </div>
+                </article>
+
+                <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-base font-extrabold text-amber-200">4-4-2</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">Kompakt Blok</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">İki sıkı hat halinde alan daraltan, çift santrforla rakip stoperlere baskı kuran ve kenar ortalarını öne çıkaran klasik diziliş.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" data-apply-formation="home:4-4-2" class="py-1.5 px-2.5 rounded-xl bg-rose-400/20 hover:bg-rose-400/30 text-rose-200 border border-rose-400/40 text-xs font-bold transition cursor-pointer">Ev Sahibi Yap</button>
+                        <button type="button" data-apply-formation="away:4-4-2" class="py-1.5 px-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-400/40 text-xs font-bold transition cursor-pointer">Deplasman Yap</button>
+                    </div>
+                </article>
+
+                <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-base font-extrabold text-amber-200">3-5-2</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">Orta Saha Üstünlüğü</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">Merkezde sayısal üstünlük sağlayan, kanat beklerle tüm çizgiyi kullanan ve ceza sahasına çift forvetle giren modern kurgu.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" data-apply-formation="home:3-5-2" class="py-1.5 px-2.5 rounded-xl bg-rose-400/20 hover:bg-rose-400/30 text-rose-200 border border-rose-400/40 text-xs font-bold transition cursor-pointer">Ev Sahibi Yap</button>
+                        <button type="button" data-apply-formation="away:3-5-2" class="py-1.5 px-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-400/40 text-xs font-bold transition cursor-pointer">Deplasman Yap</button>
+                    </div>
+                </article>
+
+                <article class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-base font-extrabold text-amber-200">5-3-2</span>
+                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-semibold">Savunma &amp; Kontra</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">Ceza sahası çevresini kalabalık tutarak tehlikeli şut açılarını kapatan, kazandığı toplarla hızlı dikine çıkış arayan yapı.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" data-apply-formation="home:5-3-2" class="py-1.5 px-2.5 rounded-xl bg-rose-400/20 hover:bg-rose-400/30 text-rose-200 border border-rose-400/40 text-xs font-bold transition cursor-pointer">Ev Sahibi Yap</button>
+                        <button type="button" data-apply-formation="away:5-3-2" class="py-1.5 px-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border border-sky-400/40 text-xs font-bold transition cursor-pointer">Deplasman Yap</button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- WEB SİTESİ SAYFA 3: ANTRENMAN & DURAN TOP SENARYOLARI -->
+    <section id="site-page-drills" class="site-page hidden flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6">
+        <div class="max-w-5xl mx-auto flex flex-col gap-5">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Antrenman &amp; Duran Top Senaryoları</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Hazır maç ve idman kurgularını tek tıkla saha üzerinde açıp çizim araçlarıyla detaylandırın.</p>
+                </div>
+                <button type="button" data-site-page="board" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition cursor-pointer">
+                    <i class="fa-solid fa-chess-board"></i>
+                    <span>Tahtaya Dön</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-amber-200">Ön Direk Korner Organizasyonu</h3>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Hücum oyuncularının ön direğe koşu açıları ve arka direk/penaltı noktası destek pozisyonlarıyla korner seti.</p>
+                    </div>
+                    <button type="button" data-run-scenario="corner" class="py-2 px-3 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold self-start transition cursor-pointer">Senaryoyu Tahtada Aç</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-amber-200">Ceza Sahası Önü Serbest Vuruş &amp; Baraj</h3>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Hücum yarı sahasında serbest vuruş noktası, savunma barajı yerleşimi ve şut/pas varyasyonları için başlangıç düzeni.</p>
+                    </div>
+                    <button type="button" data-run-scenario="freekick" class="py-2 px-3 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold self-start transition cursor-pointer">Senaryoyu Tahtada Aç</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-amber-200">Slalom, Merdiven &amp; Engel Parkuru</h3>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Saha üzerine koordinasyon merdiveni, slalom direği ve çeviklik engeli ekleyerek hız-çeviklik istasyonu kurun.</p>
+                    </div>
+                    <button type="button" data-run-scenario="agility" class="py-2 px-3 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold self-start transition cursor-pointer">İstasyonu Sahaya Kur</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-amber-200">Santra &amp; İlk Baskı Yerleşimi</h3>
+                        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Tam saha görünümünde santra noktası ve iki takımın ilk yerleşim düzenini açın.</p>
+                    </div>
+                    <button type="button" data-run-scenario="kickoff" class="py-2 px-3 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold self-start transition cursor-pointer">Santra Düzenini Aç</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WEB SİTESİ SAYFA 4: KILAVUZ & KISAYOLLAR -->
+    <section id="site-page-guide" class="site-page hidden flex-1 overflow-y-auto bg-slate-950 p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto flex flex-col gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Kullanım Kılavuzu &amp; Kısayollar</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">ProTaktik web sitesini en verimli şekilde kullanmak için ipuçları.</p>
+                </div>
+                <button type="button" data-site-page="board" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition cursor-pointer">
+                    <i class="fa-solid fa-chess-board"></i>
+                    <span>Tahtaya Dön</span>
+                </button>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col gap-3 text-xs text-slate-300 leading-relaxed">
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-mouse-pointer text-amber-200 mt-0.5"></i>
+                    <p><strong class="text-white">Seçim ve Düzenleme:</strong> Oyunculara veya ekipmanlara tıklayarak sürükleyebilir, çift tıklayarak sağdaki <strong class="text-white">Seçili Öğe</strong> sekmesinden forma numarası, mevki, isim, yön göstergesi (Ok / Küçük Ayak) ve renklerini değiştirebilirsiniz.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-vector-polygon text-amber-200 mt-0.5"></i>
+                    <p><strong class="text-white">5-6 Çizgili Alan Belirleme:</strong> Sol çubuktaki <strong class="text-white">Çokgen Alan</strong> aracıyla köşelere tıklayarak alan çizebilir; başlangıç noktasına yaklaştığınızda, 6. noktada veya çift tıkladığınızda alanı kapatabilirsiniz.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-keyboard text-amber-200 mt-0.5"></i>
+                    <p><strong class="text-white">Klavye Kısayolları:</strong> Son çizimi geri almak için <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200 font-mono">Ctrl+Z</kbd>, ileri almak için <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200 font-mono">Ctrl+Y</kbd> kullanabilirsiniz.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-camera text-amber-200 mt-0.5"></i>
+                    <p><strong class="text-white">Kaydetme &amp; Paylaşım:</strong> Çalışmalarınızı tarayıcıya kaydedebilir, JSON olarak dışa aktarabilir veya <strong class="text-white">PNG İndir</strong> butonuyla başlıklı görsel olarak indirebilirsiniz.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALT BİLGİ ÇUBUĞU (FOOTER) -->
+    <footer class="bg-slate-900/95 border-t border-slate-800 px-3 py-1 text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+        <span>ProTaktik Web Platformu • Tek Ekranda Tam Erişim</span>
+        <div class="flex items-center gap-3">
+            <button type="button" data-site-page="board" class="hover:text-amber-200 transition cursor-pointer">Taktik Tahtası</button>
+            <button type="button" data-site-page="formations" class="hover:text-amber-200 transition cursor-pointer">Dizilişler</button>
+            <button type="button" data-site-page="drills" class="hover:text-amber-200 transition cursor-pointer">Antrenmanlar</button>
+            <button type="button" data-site-page="guide" class="hover:text-amber-200 transition cursor-pointer">Kılavuz</button>
+        </div>
+    </footer>
+
+    <script>
+        const COLOR_PALETTE = [
+            { name: 'Saf Beyaz', hex: '#ffffff' },
+            { name: 'Krem / Fildişi', hex: '#fef3c7' },
+            { name: 'Parlak Sarı', hex: '#facc15' },
+            { name: 'Altın Turuncu', hex: '#fb923c' },
+            { name: 'Ateş Turuncusu', hex: '#f97316' },
+            { name: 'Klasik Kırmızı', hex: '#ef4444' },
+            { name: 'Bordo / Vişne', hex: '#991b1b' },
+            { name: 'Fuşya / Pembe', hex: '#ec4899' },
+            { name: 'Mor / Menekşe', hex: '#8b5cf6' },
+            { name: 'Koyu Lacivert', hex: '#1e3a8a' },
+            { name: 'Kraliyet Mavisi', hex: '#2563eb' },
+            { name: 'Gök Mavisi', hex: '#0ea5e9' },
+            { name: 'Turkuaz / Camgöbeği', hex: '#06b6d4' },
+            { name: 'Zümrüt Yeşili', hex: '#10b981' },
+            { name: 'Çim Yeşili', hex: '#16a34a' },
+            { name: 'Neon Limon', hex: '#84cc16' },
+            { name: 'Siyah', hex: '#090d16' },
+            { name: 'Antrasit Gri', hex: '#334155' },
+            { name: 'Gümüş Gri', hex: '#94a3b8' },
+            { name: 'Pastel Gül', hex: '#fda4af' },
+            { name: 'Pastel Şeftali', hex: '#fdba74' },
+            { name: 'Pastel Limon', hex: '#fef08a' },
+            { name: 'Pastel Nane', hex: '#86efac' },
+            { name: 'Pastel Buz Mavisi', hex: '#7dd3fc' },
+            { name: 'Pastel Lavanta', hex: '#c4b5fd' }
+        ];
+
+        const customRecentColors = ['#e11d48', '#0284c7', '#16a34a', '#f59e0b'];
+
+        function normalizeHexColor(val) {
+            if (!val || typeof val !== 'string') return '#ffffff';
+            const clean = val.trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(clean)) return clean.toLowerCase();
+            if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+                return ('#' + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3]).toLowerCase();
+            }
+            return '#ffffff';
+        }
+
+        function rememberCustomColor(hex) {
+            const norm = normalizeHexColor(hex);
+            const existsInMain = COLOR_PALETTE.some(c => c.hex.toLowerCase() === norm);
+            if (existsInMain) return;
+            const idx = customRecentColors.indexOf(norm);
+            if (idx !== -1) customRecentColors.splice(idx, 1);
+            customRecentColors.unshift(norm);
+            if (customRecentColors.length > 6) customRecentColors.pop();
+        }
+
+        const FORMATIONS = {
+            '4-3-3': [
+                { num: 1, pos: 'GK', x: 0.06, y: 0.50 },
+                { num: 2, pos: 'RB', x: 0.22, y: 0.84 },
+                { num: 4, pos: 'RCB', x: 0.19, y: 0.62 },
+                { num: 5, pos: 'LCB', x: 0.19, y: 0.38 },
+                { num: 3, pos: 'LB', x: 0.22, y: 0.16 },
+                { num: 6, pos: 'CDM', x: 0.33, y: 0.50 },
+                { num: 8, pos: 'RCM', x: 0.38, y: 0.68 },
+                { num: 10, pos: 'LCM', x: 0.38, y: 0.32 },
+                { num: 7, pos: 'RW', x: 0.45, y: 0.82 },
+                { num: 9, pos: 'ST', x: 0.47, y: 0.50 },
+                { num: 11, pos: 'LW', x: 0.45, y: 0.18 }
+            ],
+            '4-2-3-1': [
+                { num: 1, pos: 'GK', x: 0.06, y: 0.50 },
+                { num: 2, pos: 'RB', x: 0.21, y: 0.84 },
+                { num: 4, pos: 'RCB', x: 0.18, y: 0.62 },
+                { num: 5, pos: 'LCB', x: 0.18, y: 0.38 },
+                { num: 3, pos: 'LB', x: 0.21, y: 0.16 },
+                { num: 6, pos: 'RDM', x: 0.31, y: 0.62 },
+                { num: 8, pos: 'LDM', x: 0.31, y: 0.38 },
+                { num: 7, pos: 'RAM', x: 0.40, y: 0.80 },
+                { num: 10, pos: 'CAM', x: 0.41, y: 0.50 },
+                { num: 11, pos: 'LAM', x: 0.40, y: 0.20 },
+                { num: 9, pos: 'ST', x: 0.47, y: 0.50 }
+            ],
+            '4-4-2': [
+                { num: 1, pos: 'GK', x: 0.06, y: 0.50 },
+                { num: 2, pos: 'RB', x: 0.22, y: 0.84 },
+                { num: 4, pos: 'RCB', x: 0.19, y: 0.62 },
+                { num: 5, pos: 'LCB', x: 0.19, y: 0.38 },
+                { num: 3, pos: 'LB', x: 0.22, y: 0.16 },
+                { num: 7, pos: 'RM', x: 0.35, y: 0.84 },
+                { num: 6, pos: 'RCM', x: 0.34, y: 0.60 },
+                { num: 8, pos: 'LCM', x: 0.34, y: 0.40 },
+                { num: 11, pos: 'LM', x: 0.35, y: 0.16 },
+                { num: 9, pos: 'RS', x: 0.46, y: 0.60 },
+                { num: 10, pos: 'LS', x: 0.46, y: 0.40 }
+            ],
+            '3-5-2': [
+                { num: 1, pos: 'GK', x: 0.06, y: 0.50 },
+                { num: 4, pos: 'RCB', x: 0.19, y: 0.72 },
+                { num: 5, pos: 'CB', x: 0.17, y: 0.50 },
+                { num: 3, pos: 'LCB', x: 0.19, y: 0.28 },
+                { num: 2, pos: 'RWB', x: 0.33, y: 0.87 },
+                { num: 6, pos: 'CDM', x: 0.30, y: 0.50 },
+                { num: 8, pos: 'RCM', x: 0.36, y: 0.66 },
+                { num: 10, pos: 'LCM', x: 0.36, y: 0.34 },
+                { num: 11, pos: 'LWB', x: 0.33, y: 0.13 },
+                { num: 9, pos: 'RS', x: 0.46, y: 0.60 },
+                { num: 7, pos: 'LS', x: 0.46, y: 0.40 }
+            ],
+            '5-3-2': [
+                { num: 1, pos: 'GK', x: 0.06, y: 0.50 },
+                { num: 2, pos: 'RWB', x: 0.24, y: 0.87 },
+                { num: 4, pos: 'RCB', x: 0.19, y: 0.68 },
+                { num: 5, pos: 'CB', x: 0.17, y: 0.50 },
+                { num: 6, pos: 'LCB', x: 0.19, y: 0.32 },
+                { num: 3, pos: 'LWB', x: 0.24, y: 0.13 },
+                { num: 8, pos: 'RCM', x: 0.35, y: 0.68 },
+                { num: 10, pos: 'CM', x: 0.33, y: 0.50 },
+                { num: 7, pos: 'LCM', x: 0.35, y: 0.32 },
+                { num: 9, pos: 'RS', x: 0.46, y: 0.60 },
+                { num: 11, pos: 'LS', x: 0.46, y: 0.40 }
+            ]
+        };
+
+        const state = {
+            pitchView: 'full_h',
+            activeTool: 'select',
+            drawColor: '#facc15',
+            strokeWidth: 4,
+            showZones: false,
+            showNames: true,
+            showOffsideLine: false,
+            showPassNetwork: false,
+            playerSizeScale: 1,
+            fontFamily: 'Inter',
+            tacticTitle: 'Taktik Planı',
+            notes: '',
+
+            teams: {
+                home: {
+                    name: 'Ev Sahibi',
+                    formation: '4-3-3',
+                    color: '#ef4444',
+                    borderColor: '#ffffff',
+                    textColor: '#ffffff',
+                    visible: true
+                },
+                away: {
+                    name: 'Deplasman',
+                    formation: '4-2-3-1',
+                    color: '#2563eb',
+                    borderColor: '#ffffff',
+                    textColor: '#ffffff',
+                    visible: true
+                }
+            },
+
+            players: [],
+            equipments: [],
+            drawings: [],
+            redoStack: [],
+
+            selectedEntity: null,
+            draggingEntity: null,
+            isDrawing: false,
+            currentDrawing: null,
+            pendingTextPos: null
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2400);
+        }
+
+        function applyBoardFont(fontName) {
+            state.fontFamily = fontName || 'Inter';
+            document.body.style.fontFamily = `"${state.fontFamily}", sans-serif`;
+            const fontSelect = document.getElementById('font-family-select');
+            if (fontSelect && fontSelect.value !== state.fontFamily) {
+                fontSelect.value = state.fontFamily;
+            }
+            render();
+        }
+
+        function setPlayerSizeScale(scaleVal) {
+            const clamped = Math.max(0.65, Math.min(1.5, Number(scaleVal) || 1));
+            state.playerSizeScale = clamped;
+            const rangeEl = document.getElementById('player-size-range');
+            const pctEl = document.getElementById('player-size-percent');
+            const selEl = document.getElementById('player-size-select');
+            if (rangeEl) rangeEl.value = clamped.toFixed(2);
+            if (pctEl) pctEl.textContent = `${Math.round(clamped * 100)}%`;
+            if (selEl) {
+                const match = Array.from(selEl.options).find(o => Math.abs(parseFloat(o.value) - clamped) < 0.04);
+                if (match) selEl.value = match.value;
+            }
+            render();
+        }
+
+        function syncFacingStyleButtons(style) {
+            const activeStyle = style === 'foot' ? 'foot' : 'arrow';
+            const arrowBtn = document.getElementById('btn-facing-style-arrow');
+            const footBtn = document.getElementById('btn-facing-style-foot');
+            if (arrowBtn) {
+                arrowBtn.className = activeStyle === 'arrow'
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-200 text-slate-950 flex items-center justify-center gap-1.5 transition cursor-pointer'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer';
+            }
+            if (footBtn) {
+                footBtn.className = activeStyle === 'foot'
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-200 text-slate-950 flex items-center justify-center gap-1.5 transition cursor-pointer'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer';
+            }
+        }
+
+        function populateFormationSelects() {
+            const keys = Object.keys(FORMATIONS);
+            ['home-formation', 'away-formation'].forEach((id) => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                if (sel.options.length === 0) {
+                    keys.forEach((k) => {
+                        const opt = document.createElement('option');
+                        opt.value = k;
+                        opt.textContent = k;
+                        opt.className = 'bg-slate-900';
+                        sel.appendChild(opt);
+                    });
+                }
+            });
+            const homeFormSel = document.getElementById('home-formation');
+            const awayFormSel = document.getElementById('away-formation');
+            if (homeFormSel) homeFormSel.value = state.teams.home.formation;
+            if (awayFormSel) awayFormSel.value = state.teams.away.formation;
+        }
+
+        const canvas = document.getElementById('tactic-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        function getPitchRect() {
+            const w = canvas ? canvas.width : 960;
+            const h = canvas ? canvas.height : 600;
+            const pad = Math.max(22, Math.min(w, h) * 0.045);
+            return {
+                x: pad,
+                y: pad,
+                w: Math.max(120, w - pad * 2),
+                h: Math.max(120, h - pad * 2)
+            };
+        }
+
+        function getViewWindow() {
+            switch (state.pitchView) {
+                case 'attack':
+                    return { x0: 0.50, x1: 1.00, y0: 0.00, y1: 1.00, vertical: false };
+                case 'defense':
+                    return { x0: 0.00, x1: 0.50, y0: 0.00, y1: 1.00, vertical: false };
+                case 'corner':
+                    return { x0: 0.65, x1: 1.00, y0: 0.15, y1: 1.00, vertical: false };
+                case 'full_v':
+                    return { x0: 0.00, x1: 1.00, y0: 0.00, y1: 1.00, vertical: true };
+                default:
+                    return { x0: 0.00, x1: 1.00, y0: 0.00, y1: 1.00, vertical: false };
+            }
+        }
+
+        function pitchToCanvas(px, py) {
+            const r = getPitchRect();
+            const v = getViewWindow();
+            if (v.vertical) {
+                return {
+                    x: r.x + py * r.w,
+                    y: r.y + (1 - px) * r.h
+                };
+            }
+            const nx = (px - v.x0) / (v.x1 - v.x0);
+            const ny = (py - v.y0) / (v.y1 - v.y0);
+            return {
+                x: r.x + nx * r.w,
+                y: r.y + ny * r.h
+            };
+        }
+
+        function canvasToPitch(cx, cy) {
+            const r = getPitchRect();
+            const v = getViewWindow();
+            if (v.vertical) {
+                const py = (cx - r.x) / r.w;
+                const px = 1 - (cy - r.y) / r.h;
+                return { x: px, y: py };
+            }
+            const nx = (cx - r.x) / r.w;
+            const ny = (cy - r.y) / r.h;
+            return {
+                x: v.x0 + nx * (v.x1 - v.x0),
+                y: v.y0 + ny * (v.y1 - v.y0)
+            };
+        }
+
+        function getPlayerRadius() {
+            const r = getPitchRect();
+            const base = Math.max(13, Math.min(20, Math.min(r.w, r.h) * 0.032));
+            return base * state.playerSizeScale;
+        }
+
+        function resizeCanvas() {
+            if (!canvas || !wrapper) return;
+            const section = wrapper.parentElement;
+            const secRect = section ? section.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+
+            const availW = Math.max(280, Math.min(1140, Math.floor((secRect.width || window.innerWidth) - 16)));
+            const availH = Math.max(220, Math.floor((secRect.height || window.innerHeight - 110) - 26));
+
+            const isVertical = state.pitchView === 'full_v';
+            const aspect = isVertical ? (68 / 105) : (105 / 68);
+
+            let width = availW;
+            let targetHeight = Math.round(width / aspect);
+
+            if (targetHeight > availH) {
+                targetHeight = availH;
+                width = Math.round(targetHeight * aspect);
+            }
+
+            wrapper.style.width = `${width}px`;
+            wrapper.style.height = `${targetHeight}px`;
+
+            if (canvas.width !== width || canvas.height !== targetHeight) {
+                canvas.width = width;
+                canvas.height = targetHeight;
+            }
+            render();
+        }
+
+        function applyFormation(teamKey, formationName) {
+            const template = FORMATIONS[formationName] || FORMATIONS['4-3-3'];
+            state.teams[teamKey].formation = formationName;
+
+            const existing = state.players.filter(p => p.team === teamKey);
+            const others = state.players.filter(p => p.team !== teamKey);
+
+            const updated = template.map((slot, idx) => {
+                const prev = existing[idx];
+                const px = teamKey === 'away' ? 1 - slot.x : slot.x;
+                const py = teamKey === 'away' ? 1 - slot.y : slot.y;
+                return {
+                    id: prev ? prev.id : `${teamKey}_p_${Date.now()}_${idx}`,
+                    team: teamKey,
+                    number: prev ? prev.number : slot.num,
+                    pos: slot.pos,
+                    name: prev ? prev.name : '',
+                    x: px,
+                    y: py,
+                    facing: prev && typeof prev.facing === 'number' ? prev.facing : -1,
+                    facingStyle: prev?.facingStyle || 'arrow',
+                    color: prev?.color || null,
+                    borderColor: prev?.borderColor || null,
+                    textColor: prev?.textColor || null
+                };
+            });
+
+            state.players = [...others, ...updated];
+            populateFormationSelects();
+            updateTeamBadges();
+            updateSelectedPanel();
+            render();
+        }
+
+        function addSinglePlayer(teamKey) {
+            const teamPlayers = state.players.filter(p => p.team === teamKey);
+            const usedNums = new Set(teamPlayers.map(p => Number(p.number)));
+            let nextNum = 12;
+            while (usedNums.has(nextNum) && nextNum < 99) nextNum++;
+
+            const newPlayer = {
+                id: `${teamKey}_p_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                team: teamKey,
+                number: nextNum,
+                pos: 'SUB',
+                name: '',
+                x: teamKey === 'home' ? 0.35 : 0.65,
+                y: 0.50 + (Math.random() - 0.5) * 0.2,
+                facing: -1,
+                facingStyle: 'arrow',
+                color: null,
+                borderColor: null,
+                textColor: null
+            };
+            state.players.push(newPlayer);
+            state.selectedEntity = { kind: 'player', id: newPlayer.id };
+            setActiveTab('selected');
+            updateTeamBadges();
+            updateSelectedPanel();
+            render();
+            showToast(`#${nextNum} numaralı oyuncu eklendi.`);
+        }
+
+        function getDefaultEquipColor(type) {
+            const map = {
+                ball: '#ffffff',
+                cone: '#f97316',
+                saucer: '#facc15',
+                pole: '#facc15',
+                ladder: '#5eead4',
+                hurdle: '#fda4af',
+                ring: '#84cc16',
+                flag: '#ef4444',
+                mannequin: '#dc2626',
+                minigoal: '#e2e8f0',
+                rebounder: '#ef4444',
+                markerline: '#facc15',
+                pad: '#38bdf8',
+                bib: '#a3e635',
+                keeper: '#f59e0b',
+                coach: '#334155',
+                plyobox: '#fb923c',
+                chute: '#38bdf8',
+                targetpost: '#f43f5e',
+                hydration: '#22d3ee',
+                goal3d: '#f8fafc',
+                octagon: '#84cc16',
+                netrebound: '#f87171',
+                scoreboard: '#0f172a',
+                tripodball: '#a3e635',
+                conebar: '#f97316'
+            };
+            return map[type] || '#facc15';
+        }
+
+        function getEquipmentShapeSvg(type, color) {
+            const c = color || getDefaultEquipColor(type);
+            switch (type) {
+                case 'ball':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="12" r="9" fill="${c}" stroke="#0f172a" stroke-width="2"/><polygon points="12,8 15,10.5 13.8,14 10.2,14 9,10.5" fill="#0f172a"/></svg>`;
+                case 'cone':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><polygon points="12,3 5,19 19,19" fill="${c}" stroke="#0f172a" stroke-width="1.6"/><rect x="3" y="18" width="18" height="3" rx="1" fill="${c}" stroke="#0f172a" stroke-width="1.4"/></svg>`;
+                case 'saucer':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><ellipse cx="12" cy="14" rx="9" ry="5" fill="${c}" stroke="#0f172a" stroke-width="1.6"/><circle cx="12" cy="13" r="2.2" fill="#0f172a"/></svg>`;
+                case 'pole':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><line x1="12" y1="3" x2="12" y2="19" stroke="${c}" stroke-width="3" stroke-linecap="round"/><ellipse cx="12" cy="20" rx="5" ry="2" fill="#0f172a"/></svg>`;
+                case 'ladder':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><line x1="7" y1="3" x2="7" y2="21" stroke="${c}" stroke-width="2"/><line x1="17" y1="3" x2="17" y2="21" stroke="${c}" stroke-width="2"/><line x1="7" y1="6" x2="17" y2="6" stroke="${c}" stroke-width="1.8"/><line x1="7" y1="12" x2="17" y2="12" stroke="${c}" stroke-width="1.8"/><line x1="7" y1="18" x2="17" y2="18" stroke="${c}" stroke-width="1.8"/></svg>`;
+                case 'hurdle':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><path d="M5,19 L5,8 L19,8 L19,19" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+                case 'ring':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="12" r="8" fill="none" stroke="${c}" stroke-width="3"/></svg>`;
+                case 'flag':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><line x1="7" y1="3" x2="7" y2="21" stroke="#e2e8f0" stroke-width="2"/><polygon points="7,4 19,8 7,12" fill="${c}"/></svg>`;
+                case 'mannequin':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="5" r="2.5" fill="${c}"/><rect x="8" y="8" width="8" height="10" rx="3" fill="${c}"/><line x1="9" y1="18" x2="9" y2="22" stroke="#cbd5e1" stroke-width="1.6"/><line x1="15" y1="18" x2="15" y2="22" stroke="#cbd5e1" stroke-width="1.6"/></svg>`;
+                case 'minigoal':
+                case 'goal3d':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="3" y="6" width="18" height="12" fill="none" stroke="${c}" stroke-width="2.2"/><line x1="3" y1="10" x2="21" y2="10" stroke="${c}" stroke-width="0.9" stroke-dasharray="2,2"/><line x1="9" y1="6" x2="9" y2="18" stroke="${c}" stroke-width="0.9" stroke-dasharray="2,2"/><line x1="15" y1="6" x2="15" y2="18" stroke="${c}" stroke-width="0.9" stroke-dasharray="2,2"/></svg>`;
+                case 'rebounder':
+                case 'netrebound':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><polygon points="6,5 19,7 17,19 4,17" fill="none" stroke="${c}" stroke-width="2.2"/><line x1="6" y1="11" x2="18" y2="13" stroke="${c}" stroke-width="1"/></svg>`;
+                case 'markerline':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="3" y="10" width="18" height="4" rx="1.5" fill="${c}"/></svg>`;
+                case 'pad':
+                case 'plyobox':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="4" y="6" width="16" height="12" rx="2" fill="${c}" stroke="#0f172a" stroke-width="1.6"/></svg>`;
+                case 'bib':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><path d="M7,5 L10,5 L12,8 L14,5 L17,5 L19,11 L17,12 L17,19 L7,19 L7,12 L5,11 Z" fill="${c}" stroke="#0f172a" stroke-width="1.4"/></svg>`;
+                case 'keeper':
+                case 'coach':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="7" r="3.5" fill="${c}"/><path d="M5,20 C5,14 19,14 19,20" fill="${c}"/></svg>`;
+                case 'chute':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><path d="M4,15 Q12,3 20,15 Z" fill="${c}"/><line x1="6" y1="15" x2="12" y2="21" stroke="#cbd5e1" stroke-width="1.2"/><line x1="18" y1="15" x2="12" y2="21" stroke="#cbd5e1" stroke-width="1.2"/></svg>`;
+                case 'targetpost':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="12" r="8" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="12" cy="12" r="3.5" fill="${c}"/></svg>`;
+                case 'hydration':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="8" y="6" width="8" height="14" rx="2" fill="${c}"/><rect x="10" y="3" width="4" height="3" fill="#e2e8f0"/></svg>`;
+                case 'octagon':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8" fill="none" stroke="${c}" stroke-width="2.2"/></svg>`;
+                case 'scoreboard':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="3" y="6" width="18" height="12" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/><text x="12" y="14.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#facc15">88:88</text></svg>`;
+                case 'tripodball':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="8" r="4.5" fill="${c}"/><circle cx="8" cy="15" r="4.5" fill="${c}"/><circle cx="16" cy="15" r="4.5" fill="${c}"/></svg>`;
+                case 'conebar':
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><polygon points="6,8 3,19 9,19" fill="${c}"/><polygon points="18,8 15,19 21,19" fill="${c}"/><line x1="4" y1="12" x2="20" y2="12" stroke="#facc15" stroke-width="2.2"/></svg>`;
+                default:
+                    return `<svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="12" r="7" fill="${c}"/></svg>`;
+            }
+        }
+
+        function renderEquipmentButtonShapes() {
+            document.querySelectorAll('.equip-add-btn').forEach((btn) => {
+                const type = btn.dataset.equip;
+                const holder = btn.querySelector('.equip-mini-shape');
+                if (holder && type) {
+                    holder.innerHTML = getEquipmentShapeSvg(type);
+                }
+            });
+        }
+
+        function addEquipment(type) {
+            const offset = (state.equipments.length % 5) * 0.025;
+            const newEq = {
+                id: `eq_${type}_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                type,
+                x: Math.min(0.88, 0.50 + offset),
+                y: Math.min(0.88, 0.50 + offset),
+                rotation: 0,
+                scale: 1,
+                color: getDefaultEquipColor(type)
+            };
+            state.equipments.push(newEq);
+            state.selectedEntity = { kind: 'equipment', id: newEq.id };
+            setActiveTab('selected');
+            updateSelectedPanel();
+            render();
+        }
+
+        document.querySelectorAll('.equip-add-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const type = btn.dataset.equip;
+                if (type) addEquipment(type);
+            });
+        });
+
+        function cloneSelectedEntity() {
+            if (!state.selectedEntity) return;
+            if (state.selectedEntity.kind === 'player') {
+                const p = state.players.find(x => x.id === state.selectedEntity.id);
+                if (!p) return;
+                const copy = {
+                    ...p,
+                    id: `${p.team}_p_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                    x: Math.min(0.96, p.x + 0.035),
+                    y: Math.min(0.96, p.y + 0.035)
+                };
+                state.players.push(copy);
+                state.selectedEntity = { kind: 'player', id: copy.id };
+                updateTeamBadges();
+                updateSelectedPanel();
+                render();
+                showToast('Oyuncu klonlandı.');
+            } else if (state.selectedEntity.kind === 'equipment') {
+                const eq = state.equipments.find(x => x.id === state.selectedEntity.id);
+                if (!eq) return;
+                const copy = {
+                    ...eq,
+                    id: `eq_${eq.type}_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                    x: Math.min(0.96, eq.x + 0.035),
+                    y: Math.min(0.96, eq.y + 0.035)
+                };
+                state.equipments.push(copy);
+                state.selectedEntity = { kind: 'equipment', id: copy.id };
+                updateSelectedPanel();
+                render();
+                showToast('Ekipman klonlandı.');
+            }
+        }
+
+        function initDefaultBoard() {
+            state.players = [];
+            applyFormation('home', state.teams.home.formation);
+            applyFormation('away', state.teams.away.formation);
+            state.equipments = [
+                { id: 'main_ball', type: 'ball', x: 0.50, y: 0.50, rotation: 0, scale: 1, color: '#ffffff' }
+            ];
+            state.drawings = [];
+            state.redoStack = [];
+            state.selectedEntity = null;
+            updateTeamBadges();
+            updateSelectedPanel();
+        }
+
+        function drawPitch() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const r = getPitchRect();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            const stripes = 12;
+            const stripeW = r.w / stripes;
+            for (let i = 0; i < stripes; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+                ctx.fillRect(r.x + i * stripeW, r.y, stripeW, r.h);
+            }
+
+            if (state.showZones) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 1.5;
+                [1 / 3, 2 / 3].forEach((tx) => {
+                    const p1 = pitchToCanvas(tx, 0);
+                    const p2 = pitchToCanvas(tx, 1);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                });
+                [0.2, 0.37, 0.63, 0.8].forEach((ty) => {
+                    const p1 = pitchToCanvas(0, ty);
+                    const p2 = pitchToCanvas(1, ty);
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+
+            ctx.save();
+            ctx.strokeStyle = '#0f172a';
+            ctx.fillStyle = '#0f172a';
+            ctx.lineWidth = 2.2;
+
+            const tl = pitchToCanvas(0, 0);
+            const tr = pitchToCanvas(1, 0);
+            const br = pitchToCanvas(1, 1);
+            const bl = pitchToCanvas(0, 1);
+
+            ctx.beginPath();
+            ctx.moveTo(tl.x, tl.y);
+            ctx.lineTo(tr.x, tr.y);
+            ctx.lineTo(br.x, br.y);
+            ctx.lineTo(bl.x, bl.y);
+            ctx.closePath();
+            ctx.stroke();
+
+            const midTop = pitchToCanvas(0.5, 0);
+            const midBot = pitchToCanvas(0.5, 1);
+            ctx.beginPath();
+            ctx.moveTo(midTop.x, midTop.y);
+            ctx.lineTo(midBot.x, midBot.y);
+            ctx.stroke();
+
+            const center = pitchToCanvas(0.5, 0.5);
+            const circleEdge = pitchToCanvas(0.5, 0.5 + 9.15 / 68);
+            const circleRad = Math.hypot(circleEdge.x - center.x, circleEdge.y - center.y);
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, circleRad, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(center.x, center.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            const penDepth = 16.5 / 105;
+            const penTop = (68 - 40.32) / 2 / 68;
+            const penBot = 1 - penTop;
+            const sixDepth = 5.5 / 105;
+            const sixTop = (68 - 18.32) / 2 / 68;
+            const sixBot = 1 - sixTop;
+            const goalTop = (68 - 7.32) / 2 / 68;
+            const goalBot = 1 - goalTop;
+
+            function strokePitchBox(x0, y0, x1, y1) {
+                const a = pitchToCanvas(x0, y0);
+                const b = pitchToCanvas(x1, y0);
+                const c = pitchToCanvas(x1, y1);
+                const d = pitchToCanvas(x0, y1);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.lineTo(c.x, c.y);
+                ctx.lineTo(d.x, d.y);
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            strokePitchBox(0, penTop, penDepth, penBot);
+            strokePitchBox(0, sixTop, sixDepth, sixBot);
+            strokePitchBox(-0.018, goalTop, 0, goalBot);
+            const leftSpot = pitchToCanvas(11 / 105, 0.5);
+            ctx.beginPath();
+            ctx.arc(leftSpot.x, leftSpot.y, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            strokePitchBox(1 - penDepth, penTop, 1, penBot);
+            strokePitchBox(1 - sixDepth, sixTop, 1, sixBot);
+            strokePitchBox(1, goalTop, 1.018, goalBot);
+            const rightSpot = pitchToCanvas(1 - 11 / 105, 0.5);
+            ctx.beginPath();
+            ctx.arc(rightSpot.x, rightSpot.y, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawAuxiliaryOverlays() {
+            if (state.showOffsideLine) {
+                const awayOutfield = state.players.filter(p => p.team === 'away' && p.pos !== 'GK');
+                if (awayOutfield.length) {
+                    const maxX = Math.max(...awayOutfield.map(p => p.x));
+                    const p1 = pitchToCanvas(maxX, 0);
+                    const p2 = pitchToCanvas(maxX, 1);
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.85)';
+                    ctx.setLineDash([7, 5]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            if (state.showPassNetwork) {
+                ['home', 'away'].forEach((teamKey) => {
+                    const team = state.teams[teamKey];
+                    if (!team || !team.visible) return;
+                    const list = state.players.filter(p => p.team === teamKey);
+                    ctx.save();
+                    ctx.strokeStyle = teamKey === 'home' ? 'rgba(254, 205, 211, 0.45)' : 'rgba(186, 230, 253, 0.45)';
+                    ctx.lineWidth = 1.6;
+                    for (let i = 0; i < list.length; i++) {
+                        for (let j = i + 1; j < list.length; j++) {
+                            const dist = Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y);
+                            if (dist < 0.23) {
+                                const a = pitchToCanvas(list[i].x, list[i].y);
+                                const b = pitchToCanvas(list[j].x, list[j].y);
+                                ctx.beginPath();
+                                ctx.moveTo(a.x, a.y);
+                                ctx.lineTo(b.x, b.y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                    ctx.restore();
+                });
+            }
+        }
+
+        function drawArrowHead(x1, y1, x2, y2, size, color) {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - size * Math.cos(angle - Math.PI / 6), y2 - size * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - size * Math.cos(angle + Math.PI / 6), y2 - size * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSingleDrawing(d) {
+            if (!d || !d.points || !d.points.length) return;
+            const color = d.color || '#facc15';
+            const lw = d.width || 4;
+            const pts = d.points.map(pt => pitchToCanvas(pt.x, pt.y));
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lw;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (d.type === 'text') {
+                const p = pts[0];
+                const txt = d.text || '';
+                ctx.font = `bold ${12 + lw}px "${state.fontFamily}", sans-serif`;
+                const tw = ctx.measureText(txt).width + 14;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(p.x - 7, p.y - 12, tw, 24, 6);
+                ctx.fill();
+                ctx.fillStyle = color;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(txt, p.x, p.y);
+                ctx.restore();
+                return;
+            }
+
+            if (d.type === 'zone_poly') {
+                const allPts = [...pts];
+                if (!d.closed && d.previewPoint) {
+                    allPts.push(pitchToCanvas(d.previewPoint.x, d.previewPoint.y));
+                }
+                if (allPts.length >= 2) {
+                    ctx.beginPath();
+                    ctx.moveTo(allPts[0].x, allPts[0].y);
+                    for (let i = 1; i < allPts.length; i++) {
+                        ctx.lineTo(allPts[i].x, allPts[i].y);
+                    }
+                    if (d.closed && allPts.length >= 3) {
+                        ctx.closePath();
+                        ctx.save();
+                        ctx.globalAlpha = 0.22;
+                        ctx.fillStyle = color;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.stroke();
+                }
+                pts.forEach((pt, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, idx === 0 ? 5.5 : 4, 0, Math.PI * 2);
+                    ctx.fillStyle = idx === 0 ? '#ffffff' : color;
+                    ctx.fill();
+                });
+                ctx.restore();
+                return;
+            }
+
+            if (d.type === 'pen') {
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
+
+            if (pts.length < 2) {
+                ctx.restore();
+                return;
+            }
+
+            const a = pts[0];
+            const b = pts[1];
+            const headSize = 10 + lw * 1.4;
+
+            if (d.type === 'arrow') {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+                drawArrowHead(a.x, a.y, b.x, b.y, headSize, color);
+            } else if (d.type === 'dashed_arrow') {
+                ctx.setLineDash([8, 6]);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                drawArrowHead(a.x, a.y, b.x, b.y, headSize, color);
+            } else if (d.type === 'through_arrow') {
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const len = Math.hypot(dx, dy) || 1;
+                const nx = (-dy / len) * 3.2;
+                const ny = (dx / len) * 3.2;
+                ctx.beginPath();
+                ctx.moveTo(a.x + nx, a.y + ny);
+                ctx.lineTo(b.x + nx, b.y + ny);
+                ctx.moveTo(a.x - nx, a.y - ny);
+                ctx.lineTo(b.x - nx, b.y - ny);
+                ctx.stroke();
+                drawArrowHead(a.x, a.y, b.x, b.y, headSize + 2, color);
+            } else if (d.type === 'curved_arrow') {
+                const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.22;
+                const my = (a.y + b.y) / 2 + (b.x - a.x) * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.quadraticCurveTo(mx, my, b.x, b.y);
+                ctx.stroke();
+                drawArrowHead(mx, my, b.x, b.y, headSize, color);
+            } else if (d.type === 'dribble' || d.type === 'zigzag') {
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                const angle = Math.atan2(dy, dx);
+                const step = d.type === 'zigzag' ? 14 : 10;
+                const amp = d.type === 'zigzag' ? 7 : 5;
+                const count = Math.max(2, Math.floor(dist / step));
+                const wavePts = [a];
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                for (let i = 1; i <= count; i++) {
+                    const t = i / count;
+                    const baseX = a.x + dx * t;
+                    const baseY = a.y + dy * t;
+                    const side = i === count ? 0 : (i % 2 === 0 ? 1 : -1) * amp;
+                    const wp = {
+                        x: baseX - Math.sin(angle) * side,
+                        y: baseY + Math.cos(angle) * side
+                    };
+                    wavePts.push(wp);
+                    ctx.lineTo(wp.x, wp.y);
+                }
+                ctx.stroke();
+                const prevWp = wavePts[Math.max(0, wavePts.length - 2)];
+                drawArrowHead(prevWp.x, prevWp.y, b.x, b.y, headSize, color);
+            } else if (d.type === 's_curve') {
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const c1x = a.x + dx * 0.33 - dy * 0.28;
+                const c1y = a.y + dy * 0.33 + dx * 0.28;
+                const c2x = a.x + dx * 0.66 + dy * 0.28;
+                const c2y = a.y + dy * 0.66 - dx * 0.28;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.bezierCurveTo(c1x, c1y, c2x, c2y, b.x, b.y);
+                ctx.stroke();
+                drawArrowHead(c2x, c2y, b.x, b.y, headSize, color);
+            } else if (d.type === 'block_line') {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+                const angle = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+                const bar = 10 + lw;
+                ctx.beginPath();
+                ctx.moveTo(b.x - Math.cos(angle) * bar, b.y - Math.sin(angle) * bar);
+                ctx.lineTo(b.x + Math.cos(angle) * bar, b.y + Math.sin(angle) * bar);
+                ctx.stroke();
+            } else if (d.type === 'rect') {
+                ctx.save();
+                ctx.globalAlpha = 0.2;
+                ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+                ctx.restore();
+                ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+            } else if (d.type === 'circle') {
+                const rad = Math.hypot(b.x - a.x, b.y - a.y);
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, rad, 0, Math.PI * 2);
+                ctx.save();
+                ctx.globalAlpha = 0.2;
+                ctx.fill();
+                ctx.restore();
+                ctx.stroke();
+            } else if (d.type === 'triangle') {
+                const p3x = a.x - (b.x - a.x);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.lineTo(p3x, b.y);
+                ctx.closePath();
+                ctx.save();
+                ctx.globalAlpha = 0.2;
+                ctx.fill();
+                ctx.restore();
+                ctx.stroke();
+            } else if (d.type === 'pentagon') {
+                const rad = Math.hypot(b.x - a.x, b.y - a.y);
+                ctx.beginPath();
+                for (let k = 0; k < 5; k++) {
+                    const ang = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+                    const px = a.x + rad * Math.cos(ang);
+                    const py = a.y + rad * Math.sin(ang);
+                    if (k === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.save();
+                ctx.globalAlpha = 0.2;
+                ctx.fill();
+                ctx.restore();
+                ctx.stroke();
+            } else if (d.type === 'blob') {
+                const rad = Math.hypot(b.x - a.x, b.y - a.y);
+                ctx.beginPath();
+                const steps = 16;
+                for (let k = 0; k <= steps; k++) {
+                    const ang = (k / steps) * Math.PI * 2;
+                    const wave = 1 + 0.16 * Math.sin(ang * 4);
+                    const px = a.x + rad * wave * Math.cos(ang);
+                    const py = a.y + rad * wave * Math.sin(ang);
+                    if (k === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.save();
+                ctx.globalAlpha = 0.2;
+                ctx.fill();
+                ctx.restore();
+                ctx.stroke();
+            } else if (d.type === 'measure') {
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const meters = Math.round(Math.hypot((d.points[1].x - d.points[0].x) * 105, (d.points[1].y - d.points[0].y) * 68));
+                const mx = (a.x + b.x) / 2;
+                const my = (a.y + b.y) / 2;
+                ctx.font = `bold 11px "${state.fontFamily}", sans-serif`;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.fillRect(mx - 22, my - 10, 44, 20);
+                ctx.fillStyle = '#fef08a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`~${meters}m`, mx, my);
+            }
+
+            ctx.restore();
+        }
+
+        function drawEquipmentItem(eq) {
+            const pt = pitchToCanvas(eq.x, eq.y);
+            const isSelected = state.selectedEntity?.kind === 'equipment' && state.selectedEntity.id === eq.id;
+            const sc = (eq.scale || 1) * state.playerSizeScale;
+            const rot = ((eq.rotation || 0) * Math.PI) / 180;
+            const col = eq.color || getDefaultEquipColor(eq.type);
+
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(rot);
+            ctx.scale(sc, sc);
+
+            if (isSelected) {
+                ctx.save();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.fillStyle = col;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.8;
+
+            switch (eq.type) {
+                case 'ball':
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                case 'cone':
+                    ctx.beginPath();
+                    ctx.moveTo(0, -11);
+                    ctx.lineTo(-9, 8);
+                    ctx.lineTo(9, 8);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillRect(-10, 7, 20, 3.5);
+                    break;
+                case 'saucer':
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(0, -1, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                case 'pole':
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 11, 6, 2.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 11);
+                    ctx.lineTo(0, -14);
+                    ctx.stroke();
+                    break;
+                case 'ladder':
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.2;
+                    ctx.strokeRect(-7, -22, 14, 44);
+                    for (let y = -14; y <= 14; y += 7) {
+                        ctx.beginPath();
+                        ctx.moveTo(-7, y);
+                        ctx.lineTo(7, y);
+                        ctx.stroke();
+                    }
+                    break;
+                case 'hurdle':
+                case 'conebar':
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-12, 8);
+                    ctx.lineTo(-12, -6);
+                    ctx.lineTo(12, -6);
+                    ctx.lineTo(12, 8);
+                    ctx.stroke();
+                    break;
+                case 'ring':
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+                    ctx.stroke();
+                    break;
+                case 'octagon':
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    for (let k = 0; k < 8; k++) {
+                        const a = (k * Math.PI) / 4;
+                        const px = 12 * Math.cos(a);
+                        const py = 12 * Math.sin(a);
+                        if (k === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.stroke();
+                    break;
+                case 'flag':
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-6, 12);
+                    ctx.lineTo(-6, -12);
+                    ctx.stroke();
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -12);
+                    ctx.lineTo(10, -7);
+                    ctx.lineTo(-6, -2);
+                    ctx.closePath();
+                    ctx.fill();
+                    break;
+                case 'mannequin':
+                    ctx.beginPath();
+                    ctx.arc(0, -11, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.roundRect(-7, -6, 14, 16, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                    break;
+                case 'minigoal':
+                case 'goal3d':
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.6;
+                    ctx.strokeRect(-16, -9, 32, 18);
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(-16, 0);
+                    ctx.lineTo(16, 0);
+                    ctx.moveTo(-5, -9);
+                    ctx.lineTo(-5, 9);
+                    ctx.moveTo(5, -9);
+                    ctx.lineTo(5, 9);
+                    ctx.stroke();
+                    break;
+                case 'rebounder':
+                case 'netrebound':
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(-12, -10);
+                    ctx.lineTo(14, -7);
+                    ctx.lineTo(11, 11);
+                    ctx.lineTo(-14, 8);
+                    ctx.closePath();
+                    ctx.stroke();
+                    break;
+                case 'scoreboard':
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.fillRect(-16, -9, 32, 18);
+                    ctx.strokeRect(-16, -9, 32, 18);
+                    ctx.fillStyle = col === '#0f172a' ? '#facc15' : col;
+                    ctx.font = 'bold 9px monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('00:00', 0, 1);
+                    break;
+                case 'tripodball':
+                    [
+                        { x: 0, y: -5 },
+                        { x: -5, y: 4 },
+                        { x: 5, y: 4 }
+                    ].forEach((c) => {
+                        ctx.beginPath();
+                        ctx.arc(c.x, c.y, 5.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    });
+                    break;
+                default:
+                    ctx.beginPath();
+                    ctx.roundRect(-10, -8, 20, 16, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                    break;
+            }
+
+            ctx.restore();
+        }
+
+        function drawPlayerItem(p) {
+            const team = state.teams[p.team];
+            if (!team || !team.visible) return;
+
+            const pt = pitchToCanvas(p.x, p.y);
+            const rad = getPlayerRadius();
+            const isSelected = state.selectedEntity?.kind === 'player' && state.selectedEntity.id === p.id;
+            const fillCol = p.color || team.color;
+            const strokeCol = p.borderColor || team.borderColor;
+            const textCol = p.textColor || team.textColor;
+
+            ctx.save();
+
+            if (typeof p.facing === 'number' && p.facing >= 0) {
+                const ang = (p.facing * Math.PI) / 180;
+                ctx.save();
+                ctx.translate(pt.x, pt.y);
+                ctx.rotate(ang);
+                if (p.facingStyle === 'foot') {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.ellipse(rad + 6, -3.5, 4.5, 2.3, 0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(rad + 6, 3.5, 4.5, 2.3, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(rad + 11, 0);
+                    ctx.lineTo(rad + 2, -5.5);
+                    ctx.lineTo(rad + 2, 5.5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            if (isSelected) {
+                ctx.save();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, rad + 5, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 5;
+            ctx.shadowOffsetY = 2;
+            ctx.fillStyle = fillCol;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            ctx.fillStyle = textCol;
+            ctx.font = `800 ${Math.round(rad * 0.85)}px "${state.fontFamily}", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(p.number ?? ''), pt.x, pt.y + 0.5);
+
+            const subLabel = state.showNames && p.name ? p.name : p.pos;
+            if (subLabel) {
+                ctx.font = `700 ${Math.max(9, Math.round(rad * 0.58))}px "${state.fontFamily}", sans-serif`;
+                const tw = ctx.measureText(subLabel).width + 8;
+                const ly = pt.y + rad + 8;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+                ctx.beginPath();
+                ctx.roundRect(pt.x - tw / 2, ly - 6.5, tw, 13, 4);
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText(subLabel, pt.x, ly + 0.3);
+            }
+
+            ctx.restore();
+        }
+
+        function render() {
+            if (!canvas || !ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawPitch();
+            drawAuxiliaryOverlays();
+
+            state.drawings.forEach(drawSingleDrawing);
+            if (state.currentDrawing) {
+                drawSingleDrawing(state.currentDrawing);
+            }
+
+            state.equipments.forEach(drawEquipmentItem);
+            state.players.forEach(drawPlayerItem);
+        }
+
+        function createSwatchGroup(containerId, activeHex, onSelect) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+
+            const isCompactSidebar = containerId === 'draw-pastel-swatches';
+            const currentHex = normalizeHexColor(activeHex || '#ffffff');
+
+            const pickerRow = document.createElement('div');
+            pickerRow.className = isCompactSidebar
+                ? 'col-span-2 flex items-center justify-center gap-1 w-full'
+                : 'flex items-center gap-1 shrink-0';
+
+            const colorLabel = document.createElement('label');
+            colorLabel.title = 'Dilediğiniz Rengi Seçin (Tam Spektrum)';
+            colorLabel.className = isCompactSidebar
+                ? 'relative w-5 h-5 rounded-md border border-amber-200/70 shadow-sm overflow-hidden cursor-pointer flex items-center justify-center shrink-0'
+                : 'relative flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-100 cursor-pointer transition shrink-0';
+
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.value = currentHex;
+            colorInput.className = 'absolute inset-0 opacity-0 w-full h-full cursor-pointer';
+
+            if (isCompactSidebar) {
+                colorLabel.style.background = 'conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444)';
+                const innerDot = document.createElement('span');
+                innerDot.style.backgroundColor = currentHex;
+                innerDot.className = 'w-2.5 h-2.5 rounded-full border border-slate-950 shadow pointer-events-none';
+                colorLabel.appendChild(innerDot);
+            } else {
+                const previewDot = document.createElement('span');
+                previewDot.style.backgroundColor = currentHex;
+                previewDot.className = 'w-2.5 h-2.5 rounded-full border border-white/80 shrink-0';
+                const txt = document.createElement('span');
+                txt.textContent = 'Renk';
+                colorLabel.appendChild(previewDot);
+                colorLabel.appendChild(txt);
+            }
+
+            colorInput.addEventListener('input', (e) => {
+                const chosen = normalizeHexColor(e.target.value);
+                rememberCustomColor(chosen);
+                onSelect(chosen);
+            });
+            colorLabel.appendChild(colorInput);
+            pickerRow.appendChild(colorLabel);
+
+            if (!isCompactSidebar) {
+                const hexInput = document.createElement('input');
+                hexInput.type = 'text';
+                hexInput.maxLength = 7;
+                hexInput.value = currentHex.toUpperCase();
+                hexInput.title = 'HEX Renk Kodu (Örn: #FF3366)';
+                hexInput.className = 'w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] font-mono text-slate-200 uppercase focus:outline-none focus:border-amber-200';
+                hexInput.addEventListener('change', (e) => {
+                    const val = e.target.value.trim();
+                    const formatted = val.startsWith('#') ? val : `#${val}`;
+                    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(formatted)) {
+                        const norm = normalizeHexColor(formatted);
+                        rememberCustomColor(norm);
+                        onSelect(norm);
+                    } else {
+                        e.target.value = currentHex.toUpperCase();
+                    }
+                });
+                pickerRow.appendChild(hexInput);
+            }
+
+            container.appendChild(pickerRow);
+
+            const combinedColors = [
+                ...customRecentColors.map(hex => ({ name: `Özel (${hex.toUpperCase()})`, hex })),
+                ...COLOR_PALETTE
+            ];
+            const visibleSwatches = isCompactSidebar ? combinedColors.slice(0, 6) : combinedColors.slice(0, 10);
+
+            visibleSwatches.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = item.name;
+                btn.style.backgroundColor = item.hex;
+                const isSelected = currentHex === item.hex.toLowerCase();
+                btn.className = `${isCompactSidebar ? 'w-3.5 h-3.5' : 'w-4 h-4'} rounded-full border transition cursor-pointer ${
+                    isSelected
+                        ? 'border-white ring-1 ring-amber-200 scale-110'
+                        : 'border-slate-900/70 hover:scale-110'
+                }`;
+                btn.addEventListener('click', () => onSelect(item.hex));
+                container.appendChild(btn);
+            });
+        }
+
+        function refreshTeamSwatches() {
+            populateFormationSelects();
+
+            createSwatchGroup('draw-pastel-swatches', state.drawColor, (hex) => {
+                state.drawColor = hex;
+                refreshTeamSwatches();
+            });
+
+            createSwatchGroup('home-pastel-swatches', state.teams.home.color, (hex) => {
+                state.teams.home.color = hex;
+                refreshTeamSwatches();
+                render();
+            });
+            createSwatchGroup('home-border-swatches', state.teams.home.borderColor, (hex) => {
+                state.teams.home.borderColor = hex;
+                refreshTeamSwatches();
+                render();
+            });
+            createSwatchGroup('home-text-swatches', state.teams.home.textColor, (hex) => {
+                state.teams.home.textColor = hex;
+                refreshTeamSwatches();
+                render();
+            });
+
+            createSwatchGroup('away-pastel-swatches', state.teams.away.color, (hex) => {
+                state.teams.away.color = hex;
+                refreshTeamSwatches();
+                render();
+            });
+            createSwatchGroup('away-border-swatches', state.teams.away.borderColor, (hex) => {
+                state.teams.away.borderColor = hex;
+                refreshTeamSwatches();
+                render();
+            });
+            createSwatchGroup('away-text-swatches', state.teams.away.textColor, (hex) => {
+                state.teams.away.textColor = hex;
+                refreshTeamSwatches();
+                render();
+            });
+        }
+
+        function updateTeamBadges() {
+            const hCount = state.players.filter(p => p.team === 'home').length;
+            const aCount = state.players.filter(p => p.team === 'away').length;
+            const homeBadge = document.getElementById('badge-home-info');
+            const awayBadge = document.getElementById('badge-away-info');
+            if (homeBadge) {
+                homeBadge.textContent = `${state.teams.home.name} (${state.teams.home.formation} • ${hCount})`;
+            }
+            if (awayBadge) {
+                awayBadge.textContent = `${state.teams.away.name} (${state.teams.away.formation} • ${aCount})`;
+            }
+        }
+
+        function updateSelectedPanel() {
+            const noSelBox = document.getElementById('no-selection-box');
+            const playerForm = document.getElementById('player-editor-form');
+            const equipForm = document.getElementById('equip-editor-form');
+
+            noSelBox?.classList.add('hidden');
+            playerForm?.classList.add('hidden');
+            playerForm?.classList.remove('flex');
+            equipForm?.classList.add('hidden');
+            equipForm?.classList.remove('flex');
+
+            if (!state.selectedEntity) {
+                noSelBox?.classList.remove('hidden');
+                return;
+            }
+
+            if (state.selectedEntity.kind === 'player') {
+                const p = state.players.find(item => item.id === state.selectedEntity.id);
+                if (!p) {
+                    noSelBox?.classList.remove('hidden');
+                    return;
+                }
+
+                const team = state.teams[p.team];
+                playerForm?.classList.remove('hidden');
+                playerForm?.classList.add('flex');
+
+                const teamBadgeEl = document.getElementById('edit-player-team-badge');
+                if (teamBadgeEl) teamBadgeEl.textContent = team ? team.name : p.team;
+                const numEl = document.getElementById('edit-player-number');
+                if (numEl) numEl.value = p.number;
+                const posEl = document.getElementById('edit-player-pos');
+                if (posEl) posEl.value = p.pos || '';
+                const nameEl = document.getElementById('edit-player-name');
+                if (nameEl) nameEl.value = p.name || '';
+
+                const facingSlider = document.getElementById('edit-player-facing');
+                const facingVal = typeof p.facing === 'number' ? p.facing : -1;
+                if (facingSlider) facingSlider.value = String(facingVal);
+                const facingLabelEl = document.getElementById('player-facing-label');
+                if (facingLabelEl) facingLabelEl.textContent = facingVal >= 0 ? `${facingVal}°` : 'Yok';
+                syncFacingStyleButtons(p.facingStyle || 'arrow');
+
+                createSwatchGroup('single-player-pastel-swatches', p.color || team?.color, (hex) => {
+                    p.color = hex;
+                    updateSelectedPanel();
+                    render();
+                });
+                createSwatchGroup('single-player-border-swatches', p.borderColor || team?.borderColor, (hex) => {
+                    p.borderColor = hex;
+                    updateSelectedPanel();
+                    render();
+                });
+                createSwatchGroup('single-player-text-swatches', p.textColor || team?.textColor, (hex) => {
+                    p.textColor = hex;
+                    updateSelectedPanel();
+                    render();
+                });
+            } else if (state.selectedEntity.kind === 'equipment') {
+                const eq = state.equipments.find(item => item.id === state.selectedEntity.id);
+                if (!eq) {
+                    noSelBox?.classList.remove('hidden');
+                    return;
+                }
+
+                const names = {
+                    ball: 'Futbol Topu',
+                    cone: 'Antrenman Hunisi',
+                    saucer: 'Çanak / Disk Huni',
+                    pole: 'Slalom Direği',
+                    ladder: 'Koordinasyon Merdiveni',
+                    hurdle: 'Çeviklik Engeli',
+                    ring: 'Çeviklik Halkası',
+                    flag: 'Hedef Bayrağı',
+                    mannequin: 'Kukla / Baraj',
+                    minigoal: 'Minyatür Kale',
+                    rebounder: 'Rebounder / Duvar',
+                    markerline: 'İşaret Bandı',
+                    pad: 'Denge Yastığı',
+                    bib: 'Antrenman Yeleği',
+                    keeper: 'Kaleci Noktası',
+                    coach: 'Antrenör',
+                    plyobox: 'Sıçrama Kutusu',
+                    chute: 'Hız Paraşütü',
+                    targetpost: 'Hedef Direği',
+                    hydration: 'Matara / Su Şişesi',
+                    goal3d: '3D Kale Çerçevesi',
+                    octagon: 'Sekizgen Çeviklik Halkası',
+                    netrebound: 'Ağlı Sekme Filesi',
+                    scoreboard: 'Dijital Skor Panosu',
+                    tripodball: 'Üçlü Reaksiyon Topu',
+                    conebar: 'Çubuklu Koni Engeli'
+                };
+                const eqScale = eq.scale || 1;
+                const eqColor = eq.color || getDefaultEquipColor(eq.type);
+                const eqRot = ((eq.rotation || 0) % 360 + 360) % 360;
+
+                equipForm?.classList.remove('hidden');
+                equipForm?.classList.add('flex');
+
+                const typeLabelEl = document.getElementById('equip-type-label');
+                if (typeLabelEl) typeLabelEl.textContent = `Seçili Ekipman: ${names[eq.type] || eq.type}`;
+
+                const scaleInputEl = document.getElementById('edit-equip-scale');
+                if (scaleInputEl) scaleInputEl.value = String(eqScale);
+                const sizeLabelEl = document.getElementById('equip-size-label');
+                if (sizeLabelEl) sizeLabelEl.textContent = `${Math.round(eqScale * 100)}%`;
+                const rotInputEl = document.getElementById('edit-equip-rotation');
+                if (rotInputEl) rotInputEl.value = String(eqRot);
+                const rotLabelEl = document.getElementById('equip-rotation-label');
+                if (rotLabelEl) rotLabelEl.textContent = `${eqRot}°`;
+
+                createSwatchGroup('equip-pastel-swatches', eqColor, (hex) => {
+                    eq.color = hex;
+                    updateSelectedPanel();
+                    render();
+                });
+            }
+        }
+
+        function getPointerCanvasPos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function hitTestEntity(cx, cy) {
+            const pRad = getPlayerRadius() + 4;
+            for (let i = state.players.length - 1; i >= 0; i--) {
+                const p = state.players[i];
+                const team = state.teams[p.team];
+                if (!team || !team.visible) continue;
+                const pt = pitchToCanvas(p.x, p.y);
+                if (Math.hypot(cx - pt.x, cy - pt.y) <= pRad) {
+                    return { kind: 'player', id: p.id };
+                }
+            }
+            const baseEqRad = 15 * state.playerSizeScale;
+            for (let i = state.equipments.length - 1; i >= 0; i--) {
+                const eq = state.equipments[i];
+                const pt = pitchToCanvas(eq.x, eq.y);
+                const hitRad = Math.max(12, baseEqRad * (eq.scale || 1));
+                if (Math.hypot(cx - pt.x, cy - pt.y) <= hitRad) {
+                    return { kind: 'equipment', id: eq.id };
+                }
+            }
+            return null;
+        }
+
+        function setActiveTool(toolName) {
+            state.activeTool = toolName;
+            document.querySelectorAll('.tool-btn').forEach((btn) => {
+                const active = btn.dataset.tool === toolName;
+                btn.className = `tool-btn w-6 h-6 rounded-md flex items-center justify-center text-[11px] transition cursor-pointer ${
+                    active
+                        ? 'bg-amber-200 text-slate-950 shadow-sm'
+                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                }`;
+            });
+        }
+
+        function setActiveTab(tabName) {
+            const teamsBtn = document.getElementById('tab-btn-teams');
+            const selBtn = document.getElementById('tab-btn-selected');
+            const teamsPanel = document.getElementById('panel-teams');
+            const selPanel = document.getElementById('panel-selected');
+
+            const isSelected = tabName === 'selected';
+            if (teamsBtn) {
+                teamsBtn.className = `py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    !isSelected ? 'bg-amber-200 text-slate-950' : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300'
+                }`;
+            }
+            if (selBtn) {
+                selBtn.className = `py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    isSelected ? 'bg-amber-200 text-slate-950' : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300'
+                }`;
+            }
+            teamsPanel?.classList.toggle('hidden', isSelected);
+            teamsPanel?.classList.toggle('flex', !isSelected);
+            selPanel?.classList.toggle('hidden', !isSelected);
+            selPanel?.classList.toggle('flex', isSelected);
+        }
+
+        function setSitePage(pageName) {
+            const target = ['board', 'formations', 'drills', 'guide'].includes(pageName) ? pageName : 'board';
+            document.querySelectorAll('.site-page').forEach((sec) => {
+                const isMatch = sec.id === `site-page-${target}`;
+                sec.classList.toggle('hidden', !isMatch);
+                if (sec.id === 'site-page-board') {
+                    sec.classList.toggle('flex', isMatch);
+                }
+            });
+
+            document.querySelectorAll('.site-nav-btn').forEach((btn) => {
+                const active = btn.dataset.sitePage === target;
+                btn.className = `site-nav-btn px-2 py-1 rounded-md text-[11px] flex items-center gap-1 transition cursor-pointer ${
+                    active
+                        ? 'font-bold bg-amber-200 text-slate-950'
+                        : 'font-semibold text-slate-300 hover:text-white hover:bg-slate-800'
+                }`;
+            });
+
+            if (target === 'board') {
+                requestAnimationFrame(() => resizeCanvas());
+            }
+        }
+
+        document.querySelectorAll('[data-site-page]').forEach((el) => {
+            el.addEventListener('click', () => {
+                setSitePage(el.dataset.sitePage);
+            });
+        });
+
+        document.querySelectorAll('[data-apply-formation]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const raw = btn.dataset.applyFormation || '';
+                const [teamKey, formationName] = raw.split(':');
+                if (teamKey && formationName && FORMATIONS[formationName]) {
+                    applyFormation(teamKey, formationName);
+                    setSitePage('board');
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-run-scenario]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const sc = btn.dataset.runScenario;
+                setSitePage('board');
+                if (sc === 'corner') {
+                    document.getElementById('preset-corner')?.click();
+                } else if (sc === 'freekick') {
+                    document.getElementById('preset-freekick')?.click();
+                } else if (sc === 'kickoff') {
+                    document.getElementById('preset-kickoff')?.click();
+                } else if (sc === 'agility') {
+                    state.equipments = [
+                        { id: 'main_ball', type: 'ball', x: 0.25, y: 0.50, rotation: 0, scale: 1, color: '#ffffff' },
+                        { id: `eq_lad_${Date.now()}`, type: 'ladder', x: 0.42, y: 0.50, rotation: 90, scale: 1.1, color: '#5eead4' },
+                        { id: `eq_hur_${Date.now() + 1}`, type: 'hurdle', x: 0.62, y: 0.50, rotation: 0, scale: 1.1, color: '#fda4af' },
+                        { id: `eq_pol_${Date.now() + 2}`, type: 'pole', x: 0.78, y: 0.50, rotation: 0, scale: 1.1, color: '#bef264' }
+                    ];
+                    render();
+                    showToast('Koordinasyon & çeviklik istasyonu kuruldu.');
+                }
+            });
+        });
+
+        function syncToggleButtonStyle(btnId, isActive, activeClasses, inactiveClasses) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.className = `px-2 py-1 rounded-lg text-[11px] font-medium border flex items-center gap-1 transition cursor-pointer ${
+                isActive ? activeClasses : inactiveClasses
+            }`;
+        }
+
+        function bindBoardControls() {
+            document.getElementById('pitch-view-select')?.addEventListener('change', (e) => {
+                state.pitchView = e.target.value || 'full_h';
+                resizeCanvas();
+            });
+
+            document.getElementById('font-family-select')?.addEventListener('change', (e) => {
+                applyBoardFont(e.target.value || 'Inter');
+            });
+
+            document.getElementById('btn-size-dec')?.addEventListener('click', () => {
+                setPlayerSizeScale(state.playerSizeScale - 0.1);
+            });
+            document.getElementById('btn-size-inc')?.addEventListener('click', () => {
+                setPlayerSizeScale(state.playerSizeScale + 0.1);
+            });
+            document.getElementById('player-size-range')?.addEventListener('input', (e) => {
+                setPlayerSizeScale(parseFloat(e.target.value));
+            });
+            document.getElementById('player-size-select')?.addEventListener('change', (e) => {
+                setPlayerSizeScale(parseFloat(e.target.value));
+            });
+
+            document.getElementById('stroke-width-range')?.addEventListener('input', (e) => {
+                state.strokeWidth = Math.max(1, Math.min(12, parseInt(e.target.value, 10) || 4));
+            });
+
+            document.getElementById('toggle-zones-btn')?.addEventListener('click', () => {
+                state.showZones = !state.showZones;
+                syncToggleButtonStyle(
+                    'toggle-zones-btn',
+                    state.showZones,
+                    'bg-amber-200/20 text-amber-200 border-amber-300/50',
+                    'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                );
+                render();
+            });
+
+            document.getElementById('toggle-names-btn')?.addEventListener('click', () => {
+                state.showNames = !state.showNames;
+                syncToggleButtonStyle(
+                    'toggle-names-btn',
+                    state.showNames,
+                    'bg-sky-500/20 text-sky-200 border-sky-400/40',
+                    'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                );
+                render();
+            });
+
+            document.getElementById('toggle-offside-btn')?.addEventListener('click', () => {
+                state.showOffsideLine = !state.showOffsideLine;
+                syncToggleButtonStyle(
+                    'toggle-offside-btn',
+                    state.showOffsideLine,
+                    'bg-rose-500/20 text-rose-200 border-rose-400/40',
+                    'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                );
+                render();
+            });
+
+            document.getElementById('toggle-passnet-btn')?.addEventListener('click', () => {
+                state.showPassNetwork = !state.showPassNetwork;
+                syncToggleButtonStyle(
+                    'toggle-passnet-btn',
+                    state.showPassNetwork,
+                    'bg-teal-500/20 text-teal-200 border-teal-400/40',
+                    'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+                );
+                render();
+            });
+
+            document.getElementById('btn-undo')?.addEventListener('click', () => {
+                if (state.currentDrawing && state.currentDrawing.type === 'zone_poly') {
+                    state.currentDrawing = null;
+                    state.isDrawing = false;
+                    render();
+                    showToast('Aktif çokgen çizimi iptal edildi.');
+                    return;
+                }
+                if (!state.drawings.length) {
+                    showToast('Geri alınacak çizim yok.');
+                    return;
+                }
+                const popped = state.drawings.pop();
+                state.redoStack.push(popped);
+                render();
+                showToast('Son çizim geri alındı.');
+            });
+
+            document.getElementById('btn-redo')?.addEventListener('click', () => {
+                if (!state.redoStack.length) {
+                    showToast('İleri alınacak çizim yok.');
+                    return;
+                }
+                const restored = state.redoStack.pop();
+                state.drawings.push(restored);
+                render();
+                showToast('Çizim ileri alındı.');
+            });
+
+            document.getElementById('btn-clear-drawings')?.addEventListener('click', () => {
+                if (!state.drawings.length && !state.currentDrawing) {
+                    showToast('Temizlenecek çizim yok.');
+                    return;
+                }
+                state.redoStack = [...state.drawings];
+                state.drawings = [];
+                state.currentDrawing = null;
+                state.isDrawing = false;
+                render();
+                showToast('Tüm çizimler temizlendi.');
+            });
+
+            document.getElementById('tactic-title-input')?.addEventListener('input', (e) => {
+                state.tacticTitle = e.target.value;
+            });
+            document.getElementById('tactic-notes')?.addEventListener('input', (e) => {
+                state.notes = e.target.value;
+            });
+
+            document.getElementById('home-name')?.addEventListener('input', (e) => {
+                state.teams.home.name = e.target.value.trim() || 'Ev Sahibi';
+                updateTeamBadges();
+                updateSelectedPanel();
+            });
+            document.getElementById('away-name')?.addEventListener('input', (e) => {
+                state.teams.away.name = e.target.value.trim() || 'Deplasman';
+                updateTeamBadges();
+                updateSelectedPanel();
+            });
+
+            document.getElementById('home-visible')?.addEventListener('change', (e) => {
+                state.teams.home.visible = Boolean(e.target.checked);
+                render();
+            });
+            document.getElementById('away-visible')?.addEventListener('change', (e) => {
+                state.teams.away.visible = Boolean(e.target.checked);
+                render();
+            });
+
+            document.getElementById('home-formation')?.addEventListener('change', (e) => {
+                applyFormation('home', e.target.value);
+            });
+            document.getElementById('away-formation')?.addEventListener('change', (e) => {
+                applyFormation('away', e.target.value);
+            });
+
+            document.getElementById('btn-add-home-player')?.addEventListener('click', () => addSinglePlayer('home'));
+            document.getElementById('btn-add-away-player')?.addEventListener('click', () => addSinglePlayer('away'));
+
+            document.getElementById('edit-player-number')?.addEventListener('input', (e) => {
+                if (state.selectedEntity?.kind !== 'player') return;
+                const p = state.players.find(x => x.id === state.selectedEntity.id);
+                if (!p) return;
+                const num = parseInt(e.target.value, 10);
+                if (!Number.isNaN(num) && num >= 1 && num <= 99) {
+                    p.number = num;
+                    render();
+                }
+            });
+
+            document.getElementById('btn-facing-style-arrow')?.addEventListener('click', () => {
+                if (state.selectedEntity?.kind !== 'player') return;
+                const p = state.players.find(x => x.id === state.selectedEntity.id);
+                if (!p) return;
+                p.facingStyle = 'arrow';
+                if (typeof p.facing !== 'number' || p.facing < 0) p.facing = 0;
+                updateSelectedPanel();
+                render();
+            });
+
+            document.getElementById('btn-facing-style-foot')?.addEventListener('click', () => {
+                if (state.selectedEntity?.kind !== 'player') return;
+                const p = state.players.find(x => x.id === state.selectedEntity.id);
+                if (!p) return;
+                p.facingStyle = 'foot';
+                if (typeof p.facing !== 'number' || p.facing < 0) p.facing = 0;
+                updateSelectedPanel();
+                render();
+            });
+
+            document.getElementById('edit-player-facing')?.addEventListener('input', (e) => {
+                if (state.selectedEntity?.kind !== 'player') return;
+                const p = state.players.find(x => x.id === state.selectedEntity.id);
+                if (!p) return;
+                const val = parseInt(e.target.value, 10);
+                p.facing = Number.isNaN(val) ? -1 : val;
+                if (!p.facingStyle) p.facingStyle = 'arrow';
+                const lbl = document.getElementById('player-facing-label');
+                if (lbl) lbl.textContent = p.facing >= 0 ? `${p.facing}°` : 'Yok';
+                render();
+            });
+
+            document.getElementById('btn-clear-facing')?.addEventListener('click', () => {
+                if (state.selectedEntity?.kind !== 'player') return;
+                const p = state.players.find(x => x.id === state.selectedEntity.id);
+                if (!p) return;
+                p.facing = -1;
+                updateSelectedPanel();
+                render();
+            });
+        }
+
+        function distToSegment(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+            let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+            t = Math.max(0, Math.min(1, t));
+            return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
+        function isDrawingNearPoint(d, cx, cy, threshold = 16) {
+            if (!d || !d.points || !d.points.length) return false;
+            const pts = d.points.map(pt => pitchToCanvas(pt.x, pt.y));
+            if (pts.length === 1) {
+                return Math.hypot(cx - pts[0].x, cy - pts[0].y) <= threshold;
+            }
+            if (d.type === 'curved_arrow') {
+                const a = pts[0];
+                const b = pts[1];
+                const mx = (a.x + b.x) / 2 - (b.y - a.y) * 0.22;
+                const my = (a.y + b.y) / 2 + (b.x - a.x) * 0.22;
+                return distToSegment(cx, cy, a.x, a.y, mx, my) <= threshold || distToSegment(cx, cy, mx, my, b.x, b.y) <= threshold;
+            }
+            for (let i = 0; i < pts.length - 1; i++) {
+                if (distToSegment(cx, cy, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y) <= threshold) {
+                    return true;
+                }
+            }
+            if (d.type === 'zone_poly' && d.closed && pts.length >= 3) {
+                if (distToSegment(cx, cy, pts[pts.length - 1].x, pts[pts.length - 1].y, pts[0].x, pts[0].y) <= threshold) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function handlePointerDown(evt) {
+            const pos = getPointerCanvasPos(evt);
+            const pitchPos = canvasToPitch(pos.x, pos.y);
+
+            if (state.activeTool === 'select') {
+                const hit = hitTestEntity(pos.x, pos.y);
+                state.selectedEntity = hit;
+                updateSelectedPanel();
+
+                if (hit) {
+                    const ent = hit.kind === 'player'
+                        ? state.players.find(p => p.id === hit.id)
+                        : state.equipments.find(e => e.id === hit.id);
+                    if (ent) {
+                        state.draggingEntity = {
+                            kind: hit.kind,
+                            id: hit.id,
+                            offsetX: ent.x - pitchPos.x,
+                            offsetY: ent.y - pitchPos.y
+                        };
+                    }
+                }
+                render();
+                return;
+            }
+
+            if (state.activeTool === 'eraser') {
+                const beforeLen = state.drawings.length;
+                state.drawings = state.drawings.filter(d => !isDrawingNearPoint(d, pos.x, pos.y, 16));
+                if (state.drawings.length !== beforeLen) {
+                    state.redoStack = [];
+                    render();
+                }
+                return;
+            }
+
+            if (state.activeTool === 'text') {
+                state.pendingTextPos = pitchPos;
+                const box = document.getElementById('inline-text-box');
+                const input = document.getElementById('inline-text-input');
+                box.style.left = `${Math.min(canvas.width - 220, Math.max(10, pos.x))}px`;
+                box.style.top = `${Math.min(canvas.height - 60, Math.max(10, pos.y))}px`;
+                box.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+                return;
+            }
+
+            if (state.activeTool === 'zone_poly') {
+                if (!state.currentDrawing || state.currentDrawing.type !== 'zone_poly') {
+                    state.currentDrawing = {
+                        type: 'zone_poly',
+                        color: state.drawColor,
+                        width: state.strokeWidth,
+                        points: [pitchPos],
+                        previewPoint: pitchPos,
+                        closed: false
+                    };
+                    state.isDrawing = true;
+                    render();
+                    showToast('Alan için köşe noktalarına tıklayın (5-6 çizgi veya başlangıca tıklayın).');
+                    return;
+                }
+
+                const pts = state.currentDrawing.points;
+                const firstCanvas = pitchToCanvas(pts[0].x, pts[0].y);
+                const nearStart = pts.length >= 3 && Math.hypot(pos.x - firstCanvas.x, pos.y - firstCanvas.y) <= 14;
+
+                if (nearStart || pts.length >= 6) {
+                    if (!nearStart && pts.length < 6) {
+                        pts.push(pitchPos);
+                    }
+                    state.currentDrawing.closed = true;
+                    state.currentDrawing.previewPoint = null;
+                    state.drawings.push(state.currentDrawing);
+                    state.redoStack = [];
+                    state.currentDrawing = null;
+                    state.isDrawing = false;
+                    render();
+                    showToast(`${pts.length} kenarlı alan oluşturuldu.`);
+                } else {
+                    pts.push(pitchPos);
+                    state.currentDrawing.previewPoint = pitchPos;
+                    render();
+                }
+                return;
+            }
+
+            state.isDrawing = true;
+            state.currentDrawing = {
+                type: state.activeTool,
+                color: state.drawColor,
+                width: state.strokeWidth,
+                points: [pitchPos]
+            };
+        }
+
+        function handlePointerMove(evt) {
+            const pos = getPointerCanvasPos(evt);
+            const pitchPos = canvasToPitch(pos.x, pos.y);
+
+            if (state.draggingEntity) {
+                const drag = state.draggingEntity;
+                const target = drag.kind === 'player'
+                    ? state.players.find(p => p.id === drag.id)
+                    : state.equipments.find(e => e.id === drag.id);
+                if (target) {
+                    target.x = Math.max(-0.04, Math.min(1.04, pitchPos.x + drag.offsetX));
+                    target.y = Math.max(-0.04, Math.min(1.04, pitchPos.y + drag.offsetY));
+                    render();
+                }
+                return;
+            }
+
+            if (state.isDrawing && state.currentDrawing) {
+                if (state.currentDrawing.type === 'zone_poly') {
+                    state.currentDrawing.previewPoint = pitchPos;
+                } else if (state.currentDrawing.type === 'pen') {
+                    state.currentDrawing.points.push(pitchPos);
+                } else {
+                    state.currentDrawing.points[1] = pitchPos;
+                }
+                render();
+            }
+        }
+
+        function handlePointerUp() {
+            if (state.draggingEntity) {
+                state.draggingEntity = null;
+            }
+
+            if (state.isDrawing && state.currentDrawing) {
+                if (state.currentDrawing.type === 'zone_poly') {
+                    return;
+                }
+                const pts = state.currentDrawing.points;
+                const valid = pts.length >= 2 && (
+                    state.currentDrawing.type === 'pen' ||
+                    Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) > 0.01
+                );
+                if (valid) {
+                    state.drawings.push(state.currentDrawing);
+                    state.redoStack = [];
+                }
+                state.isDrawing = false;
+                state.currentDrawing = null;
+                render();
+            }
+        }
+
+        canvas.addEventListener('mousedown', handlePointerDown);
+        window.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handlePointerDown(e);
+        }, { passive: false });
+        window.addEventListener('touchmove', (e) => {
+            if (state.draggingEntity || state.isDrawing) {
+                e.preventDefault();
+                handlePointerMove(e);
+            }
+        }, { passive: false });
+        window.addEventListener('touchend', handlePointerUp);
+
+        canvas.addEventListener('dblclick', (evt) => {
+            if (state.activeTool === 'zone_poly' && state.currentDrawing && state.currentDrawing.type === 'zone_poly') {
+                if (state.currentDrawing.points.length >= 3) {
+                    state.currentDrawing.closed = true;
+                    state.currentDrawing.previewPoint = null;
+                    state.drawings.push(state.currentDrawing);
+                    state.redoStack = [];
+                    showToast(`${state.currentDrawing.points.length} kenarlı alan kapatıldı.`);
+                }
+                state.currentDrawing = null;
+                state.isDrawing = false;
+                render();
+                return;
+            }
+
+            const pos = getPointerCanvasPos(evt);
+            const hit = hitTestEntity(pos.x, pos.y);
+            if (hit) {
+                state.selectedEntity = hit;
+                setActiveTab('selected');
+                updateSelectedPanel();
+                render();
+            }
+        });
+
+        document.querySelectorAll('.tool-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (state.activeTool === 'zone_poly' && state.currentDrawing && state.currentDrawing.type === 'zone_poly') {
+                    if (state.currentDrawing.points.length >= 3) {
+                        state.currentDrawing.closed = true;
+                        state.currentDrawing.previewPoint = null;
+                        state.drawings.push(state.currentDrawing);
+                        state.redoStack = [];
+                    }
+                    state.currentDrawing = null;
+                    state.isDrawing = false;
+                    render();
+                }
+                setActiveTool(btn.dataset.tool);
+            });
+        });
+
+        document.getElementById('tab-btn-teams')?.addEventListener('click', () => setActiveTab('teams'));
+        document.getElementById('tab-btn-selected')?.addEventListener('click', () => setActiveTab('selected'));
+
+        document.querySelectorAll('[data-collapse-target]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.dataset.collapseTarget;
+                const targetEl = document.getElementById(targetId);
+                const iconEl = document.getElementById(`${targetId}-icon`);
+                if (!targetEl) return;
+                const isHidden = targetEl.classList.contains('hidden');
+                targetEl.classList.toggle('hidden', !isHidden);
+                targetEl.classList.toggle('flex', isHidden);
+                if (iconEl) iconEl.classList.toggle('rotate-180', isHidden);
+            });
+        });
+
+        function closeInlineTextBox() {
+            const box = document.getElementById('inline-text-box');
+            const input = document.getElementById('inline-text-input');
+            if (box) box.classList.add('hidden');
+            if (input) input.value = '';
+            state.pendingTextPos = null;
+        }
+
+        function confirmInlineTextBox() {
+            const input = document.getElementById('inline-text-input');
+            const textVal = (input?.value || '').trim();
+            if (textVal && state.pendingTextPos) {
+                state.drawings.push({
+                    type: 'text',
+                    text: textVal,
+                    color: state.drawColor,
+                    width: state.strokeWidth,
+                    points: [state.pendingTextPos]
+                });
+                state.redoStack = [];
+                render();
+                showToast('Not eklendi.');
+            }
+            closeInlineTextBox();
+        }
+
+        document.getElementById('inline-text-confirm')?.addEventListener('click', confirmInlineTextBox);
+        document.getElementById('inline-text-cancel')?.addEventListener('click', closeInlineTextBox);
+        document.getElementById('inline-text-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmInlineTextBox();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeInlineTextBox();
+            }
+        });
+
+        document.getElementById('edit-player-pos')?.addEventListener('input', (e) => {
+            if (state.selectedEntity?.kind !== 'player') return;
+            const p = state.players.find(x => x.id === state.selectedEntity.id);
+            if (p) {
+                p.pos = e.target.value.toUpperCase();
+                render();
+            }
+        });
+
+        document.getElementById('edit-player-name')?.addEventListener('input', (e) => {
+            if (state.selectedEntity?.kind !== 'player') return;
+            const p = state.players.find(x => x.id === state.selectedEntity.id);
+            if (p) {
+                p.name = e.target.value;
+                render();
+            }
+        });
+
+        document.getElementById('btn-reset-player-color')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'player') return;
+            const p = state.players.find(x => x.id === state.selectedEntity.id);
+            if (p) {
+                p.color = null;
+                updateSelectedPanel();
+                render();
+            }
+        });
+
+        document.getElementById('btn-reset-player-border')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'player') return;
+            const p = state.players.find(x => x.id === state.selectedEntity.id);
+            if (p) {
+                p.borderColor = null;
+                updateSelectedPanel();
+                render();
+            }
+        });
+
+        document.getElementById('btn-reset-player-text')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'player') return;
+            const p = state.players.find(x => x.id === state.selectedEntity.id);
+            if (p) {
+                p.textColor = null;
+                updateSelectedPanel();
+                render();
+            }
+        });
+
+        document.getElementById('btn-clone-player')?.addEventListener('click', cloneSelectedEntity);
+
+        document.getElementById('btn-delete-selected')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'player') return;
+            state.players = state.players.filter(x => x.id !== state.selectedEntity.id);
+            state.selectedEntity = null;
+            updateTeamBadges();
+            updateSelectedPanel();
+            render();
+        });
+
+        function setEquipScale(newScale) {
+            if (state.selectedEntity?.kind !== 'equipment') return;
+            const eq = state.equipments.find(x => x.id === state.selectedEntity.id);
+            if (!eq) return;
+            const clamped = Math.max(0.5, Math.min(2.2, Number(newScale) || 1));
+            eq.scale = clamped;
+            const scaleEl = document.getElementById('edit-equip-scale');
+            const labelEl = document.getElementById('equip-size-label');
+            if (scaleEl) scaleEl.value = clamped.toFixed(2);
+            if (labelEl) labelEl.textContent = `${Math.round(clamped * 100)}%`;
+            render();
+        }
+
+        document.getElementById('edit-equip-scale')?.addEventListener('input', (e) => {
+            setEquipScale(parseFloat(e.target.value));
+        });
+
+        document.getElementById('btn-equip-size-dec')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'equipment') return;
+            const eq = state.equipments.find(x => x.id === state.selectedEntity.id);
+            if (eq) setEquipScale((eq.scale || 1) - 0.15);
+        });
+
+        document.getElementById('btn-equip-size-inc')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'equipment') return;
+            const eq = state.equipments.find(x => x.id === state.selectedEntity.id);
+            if (eq) setEquipScale((eq.scale || 1) + 0.15);
+        });
+
+        document.getElementById('btn-equip-size-reset')?.addEventListener('click', () => {
+            setEquipScale(1);
+        });
+
+        document.getElementById('btn-reset-equip-color')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'equipment') return;
+            const eq = state.equipments.find(x => x.id === state.selectedEntity.id);
+            if (eq) {
+                eq.color = getDefaultEquipColor(eq.type);
+                updateSelectedPanel();
+                render();
+            }
+        });
+
+        function setEquipRotation(deg) {
+            if (state.selectedEntity?.kind !== 'equipment') return;
+            const eq = state.equipments.find(x => x.id === state.selectedEntity.id);
+            if (!eq) return;
+            const normalized = ((Number(deg) || 0) % 360 + 360) % 360;
+            eq.rotation = normalized;
+            const rotEl = document.getElementById('edit-equip-rotation');
+            const rotLabel = document.getElementById('equip-rotation-label');
+            if (rotEl) rotEl.value = String(normalized);
+            if (rotLabel) rotLabel.textContent = `${normalized}°`;
+            render();
+        }
+
+        document.getElementById('edit-equip-rotation')?.addEventListener('input', (e) => {
+            setEquipRotation(parseInt(e.target.value, 10));
+        });
+
+        document.getElementById('btn-reset-equip-rotation')?.addEventListener('click', () => {
+            setEquipRotation(0);
+        });
+
+        document.getElementById('btn-clone-equip')?.addEventListener('click', cloneSelectedEntity);
+        document.getElementById('btn-delete-equip')?.addEventListener('click', () => {
+            if (state.selectedEntity?.kind !== 'equipment') return;
+            state.equipments = state.equipments.filter(x => x.id !== state.selectedEntity.id);
+            state.selectedEntity = null;
+            updateSelectedPanel();
+            render();
+        });
+
+        document.getElementById('preset-kickoff')?.addEventListener('click', () => {
+            state.pitchView = 'full_h';
+            document.getElementById('pitch-view-select').value = 'full_h';
+            applyFormation('home', state.teams.home.formation);
+            applyFormation('away', state.teams.away.formation);
+            state.equipments = [{ id: 'ball_kickoff', type: 'ball', x: 0.50, y: 0.50, rotation: 0 }];
+            resizeCanvas();
+            showToast('Santra düzeni hazırlandı.');
+        });
+
+        function setCornerScenario(mode) {
+            state.pitchView = 'corner';
+            document.getElementById('pitch-view-select').value = 'corner';
+            document.getElementById('player-size-select').value = String(state.playerSizeScale);
+            state.equipments = [{ id: `ball_${mode}`, type: 'ball', x: 0.995, y: 0.995, rotation: 0 }];
+
+            const sets = {
+                front: [
+                    { x: 0.99, y: 0.96 }, { x: 0.95, y: 0.56 }, { x: 0.93, y: 0.48 },
+                    { x: 0.91, y: 0.62 }, { x: 0.87, y: 0.52 }, { x: 0.83, y: 0.66 },
+                    { x: 0.80, y: 0.42 }, { x: 0.73, y: 0.58 }, { x: 0.71, y: 0.38 }
+                ],
+                back: [
+                    { x: 0.99, y: 0.96 }, { x: 0.95, y: 0.43 }, { x: 0.92, y: 0.47 },
+                    { x: 0.89, y: 0.56 }, { x: 0.85, y: 0.44 }, { x: 0.82, y: 0.65 },
+                    { x: 0.78, y: 0.38 }, { x: 0.73, y: 0.55 }, { x: 0.71, y: 0.72 }
+                ],
+                short: [
+                    { x: 0.99, y: 0.96 }, { x: 0.92, y: 0.94 }, { x: 0.94, y: 0.52 },
+                    { x: 0.91, y: 0.45 }, { x: 0.87, y: 0.58 }, { x: 0.84, y: 0.76 },
+                    { x: 0.78, y: 0.42 }, { x: 0.73, y: 0.62 }, { x: 0.71, y: 0.38 }
+                ]
+            };
+
+            const pts = sets[mode] || sets.front;
+            let idx = 0;
+            state.players.forEach((p) => {
+                if (p.team === 'home' && p.pos !== 'GK' && pts[idx]) {
+                    p.x = pts[idx].x;
+                    p.y = pts[idx].y;
+                    idx++;
+                }
+            });
+            resizeCanvas();
+            showToast('Korner yerleşimi güncellendi.');
+        }
+
+        document.getElementById('preset-corner')?.addEventListener('click', () => setCornerScenario('front'));
+        document.getElementById('preset-corner-back')?.addEventListener('click', () => setCornerScenario('back'));
+        document.getElementById('preset-corner-short')?.addEventListener('click', () => setCornerScenario('short'));
+
+        document.getElementById('preset-freekick')?.addEventListener('click', () => {
+            state.pitchView = 'attack';
+            document.getElementById('pitch-view-select').value = 'attack';
+            state.equipments = [{ id: 'ball_fk', type: 'ball', x: 0.76, y: 0.64, rotation: 0 }];
+            const wall = [
+                { x: 0.84, y: 0.56 }, { x: 0.84, y: 0.52 }, { x: 0.84, y: 0.48 }, { x: 0.84, y: 0.44 }
+            ];
+            let wi = 0;
+            state.players.forEach((p) => {
+                if (p.team === 'away' && p.pos !== 'GK' && wall[wi]) {
+                    p.x = wall[wi].x;
+                    p.y = wall[wi].y;
+                    wi++;
+                }
+            });
+            resizeCanvas();
+            showToast('Serbest vuruş baraj düzeni hazırlandı.');
+        });
+
+        document.getElementById('preset-clear-equip')?.addEventListener('click', () => {
+            state.equipments = [];
+            if (state.selectedEntity?.kind === 'equipment') {
+                state.selectedEntity = null;
+                updateSelectedPanel();
+            }
+            render();
+            showToast('Ekipmanlar temizlendi.');
+        });
+
+        document.getElementById('preset-reset-all')?.addEventListener('click', () => {
+            state.pitchView = 'full_h';
+            document.getElementById('pitch-view-select').value = 'full_h';
+            initDefaultBoard();
+            resizeCanvas();
+            showToast('Tahta varsayılan duruma getirildi.');
+        });
+
+        function serializeBoard() {
+            return {
+                pitchView: state.pitchView,
+                showZones: state.showZones,
+                showNames: state.showNames,
+                showOffsideLine: state.showOffsideLine,
+                showPassNetwork: state.showPassNetwork,
+                playerSizeScale: state.playerSizeScale,
+                fontFamily: state.fontFamily,
+                tacticTitle: document.getElementById('tactic-title-input')?.value || state.tacticTitle || 'Taktik Planı',
+                notes: document.getElementById('tactic-notes')?.value || state.notes || '',
+                teams: state.teams,
+                players: state.players,
+                equipments: state.equipments,
+                drawings: state.drawings
+            };
+        }
+
+        function applyBoardData(data) {
+            if (!data || typeof data !== 'object') return;
+            state.pitchView = data.pitchView || 'full_h';
+            state.showZones = Boolean(data.showZones);
+            state.showNames = data.showNames !== undefined ? Boolean(data.showNames) : true;
+            state.showOffsideLine = Boolean(data.showOffsideLine);
+            state.showPassNetwork = Boolean(data.showPassNetwork);
+            state.playerSizeScale = data.playerSizeScale || 1;
+            state.fontFamily = data.fontFamily || 'Inter';
+            state.tacticTitle = data.tacticTitle || 'Taktik Planı';
+            state.notes = data.notes || '';
+            if (data.teams) {
+                state.teams.home = { ...state.teams.home, ...data.teams.home };
+                state.teams.away = { ...state.teams.away, ...data.teams.away };
+            }
+            state.players = Array.isArray(data.players) ? data.players : [];
+            state.equipments = Array.isArray(data.equipments) ? data.equipments : [];
+            state.drawings = Array.isArray(data.drawings) ? data.drawings : [];
+            state.redoStack = [];
+            state.selectedEntity = null;
+
+            const viewSel = document.getElementById('pitch-view-select');
+            if (viewSel) viewSel.value = state.pitchView;
+            applyBoardFont(state.fontFamily);
+            setPlayerSizeScale(state.playerSizeScale);
+            const homeNameEl = document.getElementById('home-name');
+            if (homeNameEl) homeNameEl.value = state.teams.home.name;
+            const awayNameEl = document.getElementById('away-name');
+            if (awayNameEl) awayNameEl.value = state.teams.away.name;
+            const homeVisEl = document.getElementById('home-visible');
+            if (homeVisEl) homeVisEl.checked = state.teams.home.visible;
+            const awayVisEl = document.getElementById('away-visible');
+            if (awayVisEl) awayVisEl.checked = state.teams.away.visible;
+            const homeFormEl = document.getElementById('home-formation');
+            if (homeFormEl) homeFormEl.value = state.teams.home.formation;
+            const awayFormEl = document.getElementById('away-formation');
+            if (awayFormEl) awayFormEl.value = state.teams.away.formation;
+            const titleEl = document.getElementById('tactic-title-input');
+            if (titleEl) titleEl.value = state.tacticTitle;
+            const notesEl = document.getElementById('tactic-notes');
+            if (notesEl) notesEl.value = state.notes;
+
+            refreshTeamSwatches();
+            updateTeamBadges();
+            updateSelectedPanel();
+            resizeCanvas();
+        }
+
+        document.getElementById('btn-save-local')?.addEventListener('click', () => {
+            try {
+                localStorage.setItem('protaktik_saved_board', JSON.stringify(serializeBoard()));
+                showToast('Taktik tarayıcıya kaydedildi.');
+            } catch (err) {
+                showToast('Kayıt sırasında hata oluştu.');
+            }
+        });
+
+        document.getElementById('btn-load-local')?.addEventListener('click', () => {
+            try {
+                const raw = localStorage.getItem('protaktik_saved_board');
+                if (!raw) {
+                    showToast('Kayıtlı taktik bulunamadı.');
+                    return;
+                }
+                applyBoardData(JSON.parse(raw));
+                showToast('Kayıtlı taktik yüklendi.');
+            } catch (err) {
+                showToast('Yükleme başarısız.');
+            }
+        });
+
+        document.getElementById('btn-export-json')?.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(serializeBoard(), null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const rawTitle = document.getElementById('tactic-title-input')?.value || state.tacticTitle || 'ProTaktik';
+            const safe = rawTitle.replace(/[^a-zA-Z0-9_-]+/g, '_');
+            a.href = url;
+            a.download = `${safe}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON dosyası indirildi.');
+        });
+
+        document.getElementById('input-import-json')?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    applyBoardData(JSON.parse(ev.target.result));
+                    showToast('JSON taktik dosyası içe aktarıldı.');
+                } catch (err) {
+                    showToast('Geçersiz JSON dosyası.');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        document.getElementById('btn-export-png')?.addEventListener('click', () => {
+            const prevSel = state.selectedEntity;
+            state.selectedEntity = null;
+            render();
+
+            const titleText = (document.getElementById('tactic-title-input')?.value || state.tacticTitle || '').trim();
+            const firstNote = (document.getElementById('tactic-notes')?.value || state.notes || '').trim().split('\n')[0].slice(0, 80);
+
+            if (titleText || firstNote) {
+                ctx.save();
+                const badgeText = firstNote ? `${titleText} — ${firstNote}` : titleText;
+                ctx.font = `bold 12px "${state.fontFamily}", sans-serif`;
+                const tw = Math.min(canvas.width - 24, ctx.measureText(badgeText).width + 20);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+                ctx.beginPath();
+                ctx.roundRect(12, 10, tw, 24, 6);
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(badgeText, 22, 22, tw - 20);
+                ctx.restore();
+            }
+
+            const link = document.createElement('a');
+            const safeName = (titleText || 'ProTaktik_Tahta').replace(/[^a-zA-Z0-9_-]+/g, '_');
+            link.download = `${safeName}.png`;
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+
+            state.selectedEntity = prevSel;
+            render();
+            showToast('PNG görseli indirildi.');
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                document.getElementById('btn-undo')?.click();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                document.getElementById('btn-redo')?.click();
+            }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function startProTaktik() {
+            setSitePage('board');
+            setActiveTool(state.activeTool);
+            renderEquipmentButtonShapes();
+            bindBoardControls();
+            refreshTeamSwatches();
+            initDefaultBoard();
+            resizeCanvas();
+            requestAnimationFrame(() => resizeCanvas());
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startProTaktik);
+        } else {
+            startProTaktik();
+        }
+        window.addEventListener('load', resizeCanvas);
+    </script>
+</body>
+</html>
